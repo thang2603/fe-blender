@@ -1,8 +1,80 @@
 import { Box, Flex, Text, TextField } from "@radix-ui/themes";
 import useCanvasStore from "../../stores/useCanvasStore";
+import { useCanvasContext } from "../../canvas/hooks/useCanvasContext";
+import { Euler, Quaternion } from "three";
 
 const TransformMenu = () => {
-  const center = useCanvasStore((state) => state.center);
+  const setTransform = useCanvasStore((state) => state.setTransform);
+  const transform = useCanvasStore((state) => state.transform);
+  const { pivotRef } = useCanvasContext();
+
+  const handleChangePosition = (val: number, field: "x" | "y" | "z") => {
+    const newCenter = transform.position.clone();
+    const pivot = pivotRef.current;
+    if (!pivot) return;
+    switch (field) {
+      case "x":
+        newCenter.setX(val);
+        break;
+      case "y":
+        newCenter.setY(val);
+        break;
+      case "z":
+        newCenter.setZ(val);
+        break;
+      default:
+        break;
+    }
+
+    pivot.position.copy(newCenter.clone());
+    setTransform({
+      ...transform,
+      position: newCenter,
+    });
+  };
+
+  const handleChangeQuaternion = (val: number, field: "x" | "y" | "z") => {
+    const pivot = pivotRef.current;
+    if (!pivot) return;
+    const nextEuler = new Euler().setFromQuaternion(
+      transform.quaternion.clone(),
+      "XYZ",
+    );
+    nextEuler[field] = val;
+    const newQuat = new Quaternion().setFromEuler(nextEuler);
+
+    pivot.quaternion.copy(newQuat.clone());
+    setTransform({
+      ...transform,
+      quaternion: newQuat.clone(),
+    });
+  };
+
+  const handleChangeScale = (val: number, field: "x" | "y" | "z") => {
+    const newScale = transform.scale.clone();
+    const pivot = pivotRef.current;
+    if (!pivot) return;
+    switch (field) {
+      case "x":
+        newScale.setX(val);
+        break;
+      case "y":
+        newScale.setY(val);
+        break;
+      case "z":
+        newScale.setZ(val);
+        break;
+      default:
+        break;
+    }
+
+    pivot.scale.copy(newScale.clone());
+    setTransform({
+      ...transform,
+      scale: newScale,
+    });
+  };
+
   return (
     <Box
       maxWidth="200px"
@@ -20,35 +92,67 @@ const TransformMenu = () => {
             size="1"
             placeholder="X"
             type="number"
-            value={center.x}
+            value={transform.position.x}
+            onChange={(e) => handleChangePosition(Number(e.target.value), "x")}
           />
           <TextField.Root
             size="1"
             placeholder="Y"
             type="number"
-            value={center.y}
+            value={transform.position.y}
+            onChange={(e) => handleChangePosition(Number(e.target.value), "y")}
           />
           <TextField.Root
             size="1"
             placeholder="Z"
             type="number"
-            value={center.z}
+            value={transform.position.z}
+            onChange={(e) => handleChangePosition(Number(e.target.value), "z")}
           />
         </Flex>
         <Flex className="flex flex-col gap-0.5">
           <Text size={"1"}>Rotation</Text>
-          <TextField.Root size="1" placeholder="X" type="number" step={1} />
-          <TextField.Root size="1" placeholder="Y" type="number" step={1} />
-          <TextField.Root size="1" placeholder="Z" type="number" step={1} />
+          <TextField.Root
+            size="1"
+            placeholder="X"
+            type="number"
+            step={1}
+            value={Math.round(transform.quaternion.x * 100) / 100}
+            onChange={(e) =>
+              handleChangeQuaternion(Number(e.target.value), "x")
+            }
+          />
+          <TextField.Root
+            size="1"
+            placeholder="Y"
+            type="number"
+            step={1}
+            value={Math.round(transform.quaternion.y * 100) / 100}
+            onChange={(e) =>
+              handleChangeQuaternion(Number(e.target.value), "y")
+            }
+          />
+          <TextField.Root
+            size="1"
+            placeholder="Z"
+            type="number"
+            step={1}
+            value={Math.round(transform.quaternion.z * 100) / 100}
+            onChange={(e) =>
+              handleChangeQuaternion(Number(e.target.value), "z")
+            }
+          />
         </Flex>
         <Flex className="flex flex-col gap-0.5">
-          <Text size={"1"}>Position</Text>
+          <Text size={"1"}>Scale</Text>
           <TextField.Root
             size="1"
             placeholder="X"
             type="number"
             step={0.1}
             min={0}
+            value={transform.scale.x}
+            onChange={(e) => handleChangeScale(Number(e.target.value), "x")}
           />
           <TextField.Root
             size="1"
@@ -56,6 +160,8 @@ const TransformMenu = () => {
             type="number"
             step={0.1}
             min={0}
+            value={transform.scale.y}
+            onChange={(e) => handleChangeScale(Number(e.target.value), "y")}
           />
           <TextField.Root
             size="1"
@@ -63,6 +169,8 @@ const TransformMenu = () => {
             type="number"
             step={0.1}
             min={0}
+            value={transform.scale.z}
+            onChange={(e) => handleChangeScale(Number(e.target.value), "z")}
           />
         </Flex>
       </Flex>

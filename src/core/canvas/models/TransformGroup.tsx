@@ -1,7 +1,7 @@
 import { TransformControls } from "@react-three/drei";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useCanvasContext } from "../hooks/useCanvasContext";
-import type { TransformMode } from "../../stores/type";
+import type { TransformMode, TransformType } from "../../stores/type";
 import { INIT_POSITION, INIT_QUATERNION, INIT_SCALE } from "../constants/data";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
@@ -32,7 +32,7 @@ const _invQuat = new Quaternion();
 
 const TransformGroup = () => {
   const { pivotRef, instancesRef, selectedIdsRef } = useCanvasContext();
-  const setCenter = useCanvasStore((state) => state.setCenter);
+  const setTransform = useCanvasStore((state) => state.setTransform);
   const [mode, setMode] = useState<TransformMode>("translate");
 
   const startPivotPos = useRef(INIT_POSITION.clone());
@@ -42,16 +42,14 @@ const TransformGroup = () => {
   const groups = useRef<Group[]>([]);
   const dragging = useRef(false);
 
-  const getMeshes = () => instancesRef.current as unknown as InstancedMesh2[];
-
-  const handleStart = () => {
+  const handleStart = useCallback(() => {
     const pivot = pivotRef.current;
     if (!pivot) return;
     startPivotPos.current.copy(pivot.position);
     startPivotQuat.current.copy(pivot.quaternion);
     startPivotScale.current.copy(pivot.scale);
     const selectedIds = selectedIdsRef.current;
-    const meshes = getMeshes();
+    const meshes = instancesRef.current as unknown as InstancedMesh2[];
     const list: Group[] = [];
     for (let i = 0; i < selectedIds.length; i++) {
       const mesh = meshes[i];
@@ -75,7 +73,7 @@ const TransformGroup = () => {
     }
     groups.current = list;
     dragging.current = list.length > 0;
-  };
+  }, [instancesRef, pivotRef, selectedIdsRef]);
 
   const handleEnd = () => {
     const pivot = pivotRef.current;
@@ -99,10 +97,17 @@ const TransformGroup = () => {
     startPivotPos.current.copy(pivot.position);
     startPivotQuat.current.identity();
     startPivotScale.current.set(1, 1, 1);
-    setCenter(pivot.position.clone());
-  };
+    const transform = useCanvasStore.getState().transform;
+    const newTransform: TransformType = {
+      ...transform,
+      position: pivot.position.clone(),
+      quaternion: pivot.quaternion.clone(),
+      scale: pivot.scale.clone(),
+    };
 
-  const handleChange = () => {
+    setTransform(newTransform);
+  };
+  const handleChange = useCallback(() => {
     if (!dragging.current) return;
     const pivot = pivotRef.current;
     if (!pivot) return;
@@ -127,7 +132,7 @@ const TransformGroup = () => {
       Math.log(_deltaScale.z),
     );
 
-    const meshes = getMeshes();
+    const meshes = instancesRef.current as unknown as InstancedMesh2[];
 
     for (const { meshIndex, ids, trs } of groups.current) {
       const mesh = meshes[meshIndex];
@@ -181,7 +186,7 @@ const TransformGroup = () => {
         mesh.setMatrixAt(ids[k], _m);
       }
     }
-  };
+  }, [instancesRef, mode, pivotRef]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -201,6 +206,9 @@ const TransformGroup = () => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  useEffect(() => {
+    handleStart();
+  }, [handleStart]);
   return (
     <>
       <object3D ref={pivotRef} position={[0, 0, 0]} />
