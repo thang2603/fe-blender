@@ -19,7 +19,7 @@ const TransformGroup = () => {
 
   const handleStart = () => {
     transformer.current.begin(
-      instancesRef.current as unknown as InstancedMesh2[],
+      instancesRef.current as InstancedMesh2[],
       selectedIdsRef.current,
       pivotRef.current,
     );

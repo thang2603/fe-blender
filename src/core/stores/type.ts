@@ -9,7 +9,6 @@ export type NodeType = {
   scale: Vector3;
   color: string;
   opacity: number;
-  instanceId: number;
 };
 
 export type InstanceType = {

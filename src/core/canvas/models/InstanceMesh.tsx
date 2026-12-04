@@ -19,7 +19,8 @@ const CAPACITY = 100;
 
 const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
   const { meshes, materials } = useGLTF(`/models/${type}.glb`);
-  const { instancesRef, pivotRef, selectedIdsRef } = useCanvasContext();
+  const { instancesRef, pivotRef, selectedIdsRef, registriesRef } =
+    useCanvasContext();
   const setTransform = useCanvasStore((state) => state.setTransform);
 
   const scene = useMemo(() => {
@@ -69,6 +70,7 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
 
     setTransform({
       id: type,
+
       position: center.clone(),
       quaternion: pivot.quaternion.clone(),
       scale: pivot.scale.clone(),

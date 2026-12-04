@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
-
 import { useCanvasContext } from "./useCanvasContext";
 import { INSTANCE_TYPES } from "../constants/data";
 import { addInstances } from "../utils/instanceSelection";
+import useCanvasStore from "../../stores/useCanvasStore";
 
 const SHORT_CUT = {
   ADD: "V",
@@ -13,6 +13,7 @@ const SHORT_CUT = {
 const useShortCut = () => {
   const { instancesRef, mousePositionRef } = useCanvasContext();
 
+  const listObjects = useCanvasStore((state) => state.addInstances);
   const indexByType = useMemo(() => {
     const res = new Map<number, string>();
     INSTANCE_TYPES.forEach((item, index) => {
@@ -32,7 +33,6 @@ const useShortCut = () => {
         event.stopPropagation();
         switch (key) {
           case SHORT_CUT.ADD:
-            addInstances(instancesGroup, mousePositionRef.current, indexByType);
             break;
           case SHORT_CUT.SELECT_ALL:
             // selectAll(transformGroup, instancesGroup);
