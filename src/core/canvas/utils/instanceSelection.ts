@@ -122,6 +122,7 @@ export const addInstances = (
       const item = data[index];
       const newPos = mousePosition.clone().add(item.position);
       obj.uuid = item.id;
+      console.log("addInstances", item.id);
       obj.position.copy(newPos.clone());
       obj.scale.copy(item.scale.clone());
       obj.quaternion.copy(item.quaternion.clone());

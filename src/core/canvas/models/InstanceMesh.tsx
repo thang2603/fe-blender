@@ -20,7 +20,7 @@ const CAPACITY = 100;
 const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
   const { meshes, materials } = useGLTF(`/models/${type}.glb`);
   const { instancesRef, pivotRef, selectedIdsRef } = useCanvasContext();
-  const setCenter = useCanvasStore((state) => state.setCenter);
+  const setTransform = useCanvasStore((state) => state.setTransform);
 
   const scene = useMemo(() => {
     if (!meshes || !materials) return null;
@@ -50,21 +50,31 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
     const id = event.instanceId;
+
     if (id === undefined) return;
 
     const meshesList = instancesRef.current as unknown as InstancedMesh2[];
     if (!meshesList[indexMesh]) return;
     const selectedIds = selectedIdsRef.current;
+
     if (event.shiftKey) toggleSelected(selectedIds, indexMesh, id);
     else selectOnly(selectedIds, indexMesh, id);
-
+    console.log("onClick", meshesList[indexMesh]);
     // Đặt pivot ở tâm nhóm đang chọn, reset rotation/scale của pivot
     const pivot = pivotRef.current;
     const center = getCenter(selectedIds, meshesList);
     pivot.position.copy(center);
     pivot.quaternion.identity();
     pivot.scale.set(1, 1, 1);
-    setCenter(pivot.position.clone());
+
+    setTransform({
+      id: type,
+      position: center.clone(),
+      quaternion: pivot.quaternion.clone(),
+      scale: pivot.scale.clone(),
+      color: "#000000",
+      opacity: 1,
+    });
   };
 
   if (!args) return null;
