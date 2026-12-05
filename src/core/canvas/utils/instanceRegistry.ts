@@ -1,6 +1,6 @@
 import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
 import type { NodeType } from "../../stores/type";
-import { Matrix4, Vector3 } from "three";
+import { Matrix4, Quaternion, Vector3 } from "three";
 import { generateUniqueId } from "./helper";
 import { INIT_POSITION } from "../constants/data";
 
@@ -11,6 +11,9 @@ export class InstanceRegistry {
   selectedIds: Set<string> = new Set<string>();
   _m = new Matrix4();
   _pos = new Vector3();
+  _q = new Quaternion();
+  _s = new Vector3();
+  _p = new Vector3();
   register(slot: number, uid: string, data?: NodeType) {
     this.slotToUid[slot] = uid;
     this.uidToSlot.set(uid, slot);
@@ -59,6 +62,17 @@ export class InstanceRegistry {
 
   getSelectedIds() {
     return this.selectedIds;
+  }
+
+  getTrsBySlot(mesh: InstancedMesh2, slot: number) {
+    mesh.getMatrixAt(slot, this._m);
+    this._m.decompose(this._pos, this._q, this._s);
+
+    return {
+      position: this._pos.clone(),
+      quaternion: this._q.clone(),
+      scale: this._s.clone(),
+    };
   }
 
   getCenter(mesh: InstancedMesh2) {

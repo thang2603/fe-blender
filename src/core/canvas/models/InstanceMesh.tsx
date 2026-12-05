@@ -48,13 +48,13 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
 
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
-    const id = event.instanceId;
+    const slot = event.instanceId;
 
-    if (id === undefined) return;
+    if (slot === undefined) return;
 
     const meshesList = instancesRef.current as unknown as InstancedMesh2[];
     if (!meshesList[indexMesh]) return;
-    const uid = registriesRef.current[indexMesh].getUid(id);
+    const uid = registriesRef.current[indexMesh].getUid(slot);
 
     if (!uid) return;
     if (event.shiftKey) {
@@ -62,6 +62,7 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
     } else {
       registriesRef.current[indexMesh].selectOnly(uid);
     }
+    console.log("onClick", event);
     // Đặt pivot ở tâm nhóm đang chọn, reset rotation/scale của pivot
     const pivot = pivotRef.current;
     const length = registriesRef.current.length;
@@ -79,13 +80,19 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
     pivot.position.copy(center);
     pivot.quaternion.identity();
     pivot.scale.set(1, 1, 1);
+    const trs = registriesRef.current[indexMesh].getTrsBySlot(
+      meshesList[indexMesh],
+      slot,
+    );
+    console.log("trs", trs);
 
     setTransform({
       id: uid,
-      position: center.clone(),
-      quaternion: pivot.quaternion.clone(),
-      scale: pivot.scale.clone(),
-      color: "#000000",
+      indexMesh,
+      position: trs.position.clone(),
+      quaternion: trs.quaternion.clone(),
+      scale: trs.scale.clone(),
+      color: "#0000000",
       opacity: 1,
     });
   };

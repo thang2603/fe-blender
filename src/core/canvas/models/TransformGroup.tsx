@@ -1,9 +1,10 @@
 import { TransformControls } from "@react-three/drei";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
 import { useCanvasContext } from "../hooks/useCanvasContext";
 import type { TransformMode } from "../../stores/type";
-import { GroupTransformer } from "../utils/GroupTransformer";
+
+import useCanvasStore from "../../stores/useCanvasStore";
 
 const KEY_MODE: Record<string, TransformMode> = {
   Q: "translate",
@@ -12,13 +13,15 @@ const KEY_MODE: Record<string, TransformMode> = {
 };
 
 const TransformGroup = () => {
-  const { pivotRef, instancesRef, registriesRef } = useCanvasContext();
+  const { pivotRef, instancesRef, registriesRef, transformRef } =
+    useCanvasContext();
   const [mode, setMode] = useState<TransformMode>("translate");
-
-  const transformer = useRef<GroupTransformer>(new GroupTransformer());
+  // const transformer = useRef<GroupTransformer>(new GroupTransformer());
+  const setTransform = useCanvasStore((state) => state.setTransform);
+  const transform = useCanvasStore((state) => state.transform);
 
   const handleStart = () => {
-    transformer.current.begin(
+    transformRef.current.begin(
       instancesRef.current as InstancedMesh2[],
       registriesRef.current,
       pivotRef.current,
@@ -26,16 +29,30 @@ const TransformGroup = () => {
   };
 
   const handleChange = () => {
-    transformer.current.updateFromPivot(mode, pivotRef.current);
+    transformRef.current.updateFromPivot(mode, pivotRef.current);
   };
 
   const handleEnd = () => {
-    const records = transformer.current.end();
+    const records = transformRef.current.end();
     // // TODO: đẩy `records` vào undo stack nếu cần
-
     const pivot = pivotRef.current;
     pivot.quaternion.identity();
     pivot.scale.set(1, 1, 1);
+    const indexMesh = transform.indexMesh;
+    if (indexMesh < 0) return;
+    const mesh = instancesRef.current[indexMesh];
+    const slot = registriesRef.current[indexMesh].getSlot(transform.id);
+    if (!mesh || slot === undefined) return;
+
+    const trs = registriesRef.current[indexMesh].getTrsBySlot(mesh, slot);
+    setTransform({
+      ...transform,
+      position: trs.position.clone(),
+      quaternion: trs.quaternion.clone(),
+      scale: trs.scale.clone(),
+      color: "#0000000",
+      opacity: 1,
+    });
   };
 
   useEffect(() => {
@@ -48,14 +65,14 @@ const TransformGroup = () => {
       )
         return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (transformer.current.isActive()) return; // không đổi mode khi đang kéo
+      if (transformRef.current.isActive()) return; // không đổi mode khi đang kéo
 
       const next = KEY_MODE[event.key.toUpperCase()];
       if (next) setMode(next);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [transformRef]);
 
   return (
     <>

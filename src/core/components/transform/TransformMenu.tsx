@@ -8,6 +8,7 @@ const TransformMenu = () => {
   const transform = useCanvasStore((state) => state.transform);
   const { pivotRef } = useCanvasContext();
 
+  console.log("TransformMenu render", transform);
   const handleChangePosition = (val: number, field: "x" | "y" | "z") => {
     const newCenter = transform.position.clone();
     const pivot = pivotRef.current;
@@ -117,7 +118,7 @@ const TransformMenu = () => {
             placeholder="X"
             type="number"
             step={1}
-            value={Math.round(transform.quaternion.x * 100) / 100}
+            value={Math.round(transform.quaternion.x * 180)}
             onChange={(e) =>
               handleChangeQuaternion(Number(e.target.value), "x")
             }
@@ -127,7 +128,7 @@ const TransformMenu = () => {
             placeholder="Y"
             type="number"
             step={1}
-            value={Math.round(transform.quaternion.y * 100) / 100}
+            value={Math.round(transform.quaternion.y * 180)}
             onChange={(e) =>
               handleChangeQuaternion(Number(e.target.value), "y")
             }
@@ -137,7 +138,7 @@ const TransformMenu = () => {
             placeholder="Z"
             type="number"
             step={1}
-            value={Math.round(transform.quaternion.z * 100) / 100}
+            value={Math.round(transform.quaternion.z * 180)}
             onChange={(e) =>
               handleChangeQuaternion(Number(e.target.value), "z")
             }

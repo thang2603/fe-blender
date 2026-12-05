@@ -10,6 +10,7 @@ const initState = {
   listAddObjects: {} as Record<string, NodeType[]>,
   transform: {
     id: "",
+    indexMesh: -1,
     position: INIT_POSITION.clone(),
     quaternion: INIT_QUATERNION.clone(),
     scale: INIT_SCALE.clone(),
