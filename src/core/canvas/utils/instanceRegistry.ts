@@ -8,7 +8,7 @@ export class InstanceRegistry {
   slotToUid: (string | undefined)[] = [];
   uidToSlot = new Map<string, number>();
   data: (NodeType | undefined)[] = [];
-  selectedIds: Set<string> = new Set<string>();
+  // selectedIds: Set<string> = new Set<string>();
   _m = new Matrix4();
   _pos = new Vector3();
   _q = new Quaternion();
@@ -41,29 +41,6 @@ export class InstanceRegistry {
     this.uidToSlot.clear();
   }
 
-  isSelected = (uid: string) => {
-    return this.selectedIds.has(uid);
-  };
-
-  setSelected = (uid: string) => {
-    const isSelect = this.isSelected(uid);
-    if (!isSelect) this.selectedIds.add(uid);
-    else this.selectedIds.delete(uid);
-  };
-
-  clearSelected() {
-    this.selectedIds.clear();
-  }
-
-  selectOnly(uid: string) {
-    this.clearSelected();
-    this.selectedIds.add(uid);
-  }
-
-  getSelectedIds() {
-    return this.selectedIds;
-  }
-
   getTrsBySlot(mesh: InstancedMesh2, slot: number) {
     mesh.getMatrixAt(slot, this._m);
     this._m.decompose(this._pos, this._q, this._s);
@@ -72,23 +49,6 @@ export class InstanceRegistry {
       position: this._pos.clone(),
       quaternion: this._q.clone(),
       scale: this._s.clone(),
-    };
-  }
-
-  getCenter(mesh: InstancedMesh2) {
-    const center = INIT_POSITION.clone();
-    const count = this.selectedIds.size;
-    if (count === 0) return { center, count };
-    for (const uid of this.selectedIds) {
-      const id = this.getSlot(uid);
-      if (id === undefined) continue;
-      mesh.getMatrixAt(id, this._m);
-      this._pos.setFromMatrixPosition(this._m);
-      center.add(this._pos);
-    }
-    return {
-      center: center.clone(),
-      count: count,
     };
   }
 
