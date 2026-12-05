@@ -29,8 +29,8 @@ export type TransformType = {
 };
 
 export type CanvasStore = {
-  addInstances: Record<string, NodeType[]>;
-  setAddInstances: (addInstances: Record<string, NodeType[]>) => void;
+  listAddObjects: Record<string, NodeType[]>;
+  setListAddObjects: (listAddObjects: Record<string, NodeType[]>) => void;
   transform: TransformType;
   setTransform: (transform: TransformType) => void;
 };

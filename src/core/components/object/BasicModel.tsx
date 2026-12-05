@@ -6,7 +6,7 @@ import {
 import useCanvasStore from "../../stores/useCanvasStore";
 
 const BasicModel = () => {
-  const setAddInstances = useCanvasStore((state) => state.setAddInstances);
+  const setListAddObjects = useCanvasStore((state) => state.setListAddObjects);
 
   const handleCopy = (type: string) => {
     const obj = {
@@ -14,7 +14,7 @@ const BasicModel = () => {
       id: "1",
       type,
     };
-    setAddInstances({ [type]: [obj] });
+    setListAddObjects({ [type]: [obj] });
     toast.success("Copy successfully", { duration: 500 });
   };
 

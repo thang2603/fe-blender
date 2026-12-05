@@ -6,12 +6,8 @@ import { Suspense } from "react";
 const Models = () => {
   useShortCut();
   return INSTANCE_TYPES.map((instanceType, index) => (
-    <Suspense>
-      <InstanceMesh
-        key={instanceType.type}
-        type={instanceType.type}
-        indexMesh={index}
-      />
+    <Suspense key={instanceType.type}>
+      <InstanceMesh type={instanceType.type} indexMesh={index} />
     </Suspense>
   ));
 };

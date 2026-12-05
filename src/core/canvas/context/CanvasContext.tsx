@@ -8,13 +8,12 @@ import {
 import { Object3D, Vector3 } from "three";
 import { INIT_POSITION, INSTANCE_TYPES } from "../constants/data";
 import type { Mesh2 } from "../../stores/type";
-import { InstanceRegistry } from "../utils/instanceRegistry";
+import { InstanceRegistry } from "../utils/InstanceRegistry";
 
 type CanvasContextType = {
   instancesRef: RefObject<Array<Mesh2>>;
   mousePositionRef: RefObject<Vector3>;
   pivotRef: RefObject<Object3D>;
-  selectedIdsRef: RefObject<Set<number>[]>;
   registriesRef: RefObject<InstanceRegistry[]>;
 };
 
@@ -28,9 +27,6 @@ export const CanvasProvider = ({ children }: CanvasProviderType) => {
   const pivotRef = useRef<Object3D>(null!);
   const instancesRef = useRef<Array<Mesh2>>([]);
   const mousePositionRef = useRef<Vector3>(INIT_POSITION.clone());
-  const selectedIdsRef = useRef<Set<number>[]>(
-    INSTANCE_TYPES.map(() => new Set<number>()),
-  );
 
   const registriesRef = useRef<InstanceRegistry[]>(
     INSTANCE_TYPES.map(() => new InstanceRegistry()),
@@ -40,7 +36,6 @@ export const CanvasProvider = ({ children }: CanvasProviderType) => {
       instancesRef,
       mousePositionRef,
       pivotRef,
-      selectedIdsRef,
       registriesRef,
     }),
     [],

@@ -5,10 +5,9 @@ import "./extend";
 import { useGLTF } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
 import { useCanvasContext } from "../hooks/useCanvasContext";
-
 import type { Mesh2 } from "../../stores/type";
-import { getCenter, selectOnly, toggleSelected } from "../utils/instanceHelper";
 import useCanvasStore from "../../stores/useCanvasStore";
+import { INIT_POSITION } from "../constants/data";
 
 type InstanceMeshProps = {
   type: string;
@@ -19,8 +18,7 @@ const CAPACITY = 100;
 
 const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
   const { meshes, materials } = useGLTF(`/models/${type}.glb`);
-  const { instancesRef, pivotRef, selectedIdsRef, registriesRef } =
-    useCanvasContext();
+  const { instancesRef, pivotRef, registriesRef } = useCanvasContext();
   const setTransform = useCanvasStore((state) => state.setTransform);
 
   const scene = useMemo(() => {
@@ -56,21 +54,34 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
 
     const meshesList = instancesRef.current as unknown as InstancedMesh2[];
     if (!meshesList[indexMesh]) return;
-    const selectedIds = selectedIdsRef.current;
+    const uid = registriesRef.current[indexMesh].getUid(id);
 
-    if (event.shiftKey) toggleSelected(selectedIds, indexMesh, id);
-    else selectOnly(selectedIds, indexMesh, id);
-    console.log("onClick", meshesList[indexMesh]);
+    if (!uid) return;
+    if (event.shiftKey) {
+      registriesRef.current[indexMesh].setSelected(uid);
+    } else {
+      registriesRef.current[indexMesh].selectOnly(uid);
+    }
     // Đặt pivot ở tâm nhóm đang chọn, reset rotation/scale của pivot
     const pivot = pivotRef.current;
-    const center = getCenter(selectedIds, meshesList);
+    const length = registriesRef.current.length;
+    const newCenter = INIT_POSITION.clone();
+    let tempCount = 0;
+    for (let i = 0; i < length; i++) {
+      const { center, count } = registriesRef.current[i].getCenter(
+        meshesList[i],
+      );
+      newCenter.add(center);
+      tempCount += count;
+    }
+    const center =
+      tempCount > 0 ? newCenter.divideScalar(tempCount) : INIT_POSITION.clone();
     pivot.position.copy(center);
     pivot.quaternion.identity();
     pivot.scale.set(1, 1, 1);
 
     setTransform({
-      id: type,
-
+      id: uid,
       position: center.clone(),
       quaternion: pivot.quaternion.clone(),
       scale: pivot.scale.clone(),

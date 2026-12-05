@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useCanvasContext } from "./useCanvasContext";
 import { INSTANCE_TYPES } from "../constants/data";
-import { addInstances } from "../utils/instanceSelection";
 import useCanvasStore from "../../stores/useCanvasStore";
 
 const SHORT_CUT = {
@@ -11,9 +10,9 @@ const SHORT_CUT = {
 };
 
 const useShortCut = () => {
-  const { instancesRef, mousePositionRef } = useCanvasContext();
+  const { instancesRef, mousePositionRef, registriesRef } = useCanvasContext();
 
-  const listObjects = useCanvasStore((state) => state.addInstances);
+  const listAddObjects = useCanvasStore((state) => state.listAddObjects);
   const indexByType = useMemo(() => {
     const res = new Map<number, string>();
     INSTANCE_TYPES.forEach((item, index) => {
@@ -26,13 +25,22 @@ const useShortCut = () => {
     const handleKeyDown = async (event: KeyboardEvent) => {
       const key = event.key.toUpperCase();
       const ctrlKey = event.ctrlKey;
-      const instancesGroup = instancesRef.current;
+      const instances = instancesRef.current;
+      const mousePosition = mousePositionRef.current;
 
       if (ctrlKey) {
         event.preventDefault();
         event.stopPropagation();
         switch (key) {
           case SHORT_CUT.ADD:
+            INSTANCE_TYPES.forEach((item, index) => {
+              const mesh = instances[index];
+              registriesRef.current[index].addInstances(
+                mesh,
+                mousePosition,
+                listAddObjects[item.type],
+              );
+            });
             break;
           case SHORT_CUT.SELECT_ALL:
             // selectAll(transformGroup, instancesGroup);
@@ -55,7 +63,13 @@ const useShortCut = () => {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [mousePositionRef, indexByType, instancesRef]);
+  }, [
+    mousePositionRef,
+    indexByType,
+    instancesRef,
+    listAddObjects,
+    registriesRef,
+  ]);
 
   return null;
 };

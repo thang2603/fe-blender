@@ -57,10 +57,14 @@ export class InstanceRegistry {
     this.selectedIds.add(uid);
   }
 
+  getSelectedIds() {
+    return this.selectedIds;
+  }
+
   getCenter(mesh: InstancedMesh2) {
     const center = INIT_POSITION.clone();
     const count = this.selectedIds.size;
-    if (count === 0) return center;
+    if (count === 0) return { center, count };
     for (const uid of this.selectedIds) {
       const id = this.getSlot(uid);
       if (id === undefined) continue;
@@ -87,7 +91,6 @@ export class InstanceRegistry {
         id: generateUniqueId(),
         position: mousePosition.clone().add(data[index].position),
       };
-
       obj.position.copy(item.position.clone());
       obj.scale.copy(item.scale.clone());
       obj.quaternion.copy(item.quaternion.clone());

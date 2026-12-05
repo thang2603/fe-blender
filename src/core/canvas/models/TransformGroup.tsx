@@ -12,7 +12,7 @@ const KEY_MODE: Record<string, TransformMode> = {
 };
 
 const TransformGroup = () => {
-  const { pivotRef, instancesRef, selectedIdsRef } = useCanvasContext();
+  const { pivotRef, instancesRef, registriesRef } = useCanvasContext();
   const [mode, setMode] = useState<TransformMode>("translate");
 
   const transformer = useRef<GroupTransformer>(new GroupTransformer());
@@ -20,7 +20,7 @@ const TransformGroup = () => {
   const handleStart = () => {
     transformer.current.begin(
       instancesRef.current as InstancedMesh2[],
-      selectedIdsRef.current,
+      registriesRef.current,
       pivotRef.current,
     );
   };

@@ -7,7 +7,7 @@ import {
 } from "../canvas/constants/data";
 
 const initState = {
-  addInstances: {} as Record<string, NodeType[]>,
+  listAddObjects: {} as Record<string, NodeType[]>,
   transform: {
     id: "",
     position: INIT_POSITION.clone(),
@@ -20,8 +20,8 @@ const initState = {
 
 const useCanvasStore = create<CanvasStore>((set) => ({
   ...initState,
-  setAddInstances: (addInstances: Record<string, NodeType[]>) =>
-    set({ addInstances }),
+  setListAddObjects: (listAddObjects: Record<string, NodeType[]>) =>
+    set({ listAddObjects }),
   setTransform: (transform: TransformType) => set({ transform }),
 }));
 
