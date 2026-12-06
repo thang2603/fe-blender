@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { type CanvasStore, type NodeType, type TransformType } from "./type";
+import { type CanvasStore, type NodeType } from "./type";
 import {
   INIT_POSITION,
   INIT_QUATERNION,
@@ -10,7 +10,7 @@ const initState = {
   listAddObjects: {} as Record<string, NodeType[]>,
   transform: {
     id: "",
-    indexMesh: -1,
+    type: "",
     position: INIT_POSITION.clone(),
     quaternion: INIT_QUATERNION.clone(),
     scale: INIT_SCALE.clone(),
@@ -23,7 +23,7 @@ const useCanvasStore = create<CanvasStore>((set) => ({
   ...initState,
   setListAddObjects: (listAddObjects: Record<string, NodeType[]>) =>
     set({ listAddObjects }),
-  setTransform: (transform: TransformType) => set({ transform }),
+  setTransform: (transform: NodeType) => set({ transform }),
 }));
 
 export default useCanvasStore;

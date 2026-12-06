@@ -19,19 +19,10 @@ export type InstanceType = {
 export type Mesh2 = InstancedMesh2<InstanceType>;
 
 export type TransformMode = "translate" | "rotate" | "scale" | undefined;
-export type TransformType = {
-  id: string;
-  indexMesh: number;
-  position: Vector3;
-  quaternion: Quaternion;
-  scale: Vector3;
-  color: string;
-  opacity: number;
-};
 
 export type CanvasStore = {
   listAddObjects: Record<string, NodeType[]>;
   setListAddObjects: (listAddObjects: Record<string, NodeType[]>) => void;
-  transform: TransformType;
-  setTransform: (transform: TransformType) => void;
+  transform: NodeType;
+  setTransform: (transform: NodeType) => void;
 };

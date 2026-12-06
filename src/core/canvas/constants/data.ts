@@ -12,7 +12,6 @@ export const INIT_INSTANCE_NODE: NodeType = {
   scale: INIT_SCALE.clone(),
   color: "#ffffff",
   opacity: 1,
-  instanceId: 0,
 };
 
 export const INSTANCE_TYPES = [
@@ -23,3 +22,6 @@ export const INSTANCE_TYPES = [
     type: "sphere",
   },
 ];
+
+export const STRIDE = 10; // p(3) + q(4) + s(3)
+export const MIN_SCALE = 1e-4;

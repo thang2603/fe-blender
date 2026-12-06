@@ -50,7 +50,6 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
     const slot = event.instanceId;
 
     if (slot === undefined) return;
-    console.log(slot);
     const meshesList = instancesRef.current as InstancedMesh2[];
     if (!meshesList[indexMesh]) return;
     const uid = instanceEditorRef.current.getUid(indexMesh, slot);
@@ -62,8 +61,6 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
     } else {
       instanceEditorRef.current.selectOnly(indexMesh, uid);
     }
-    console.log("onClick", event);
-    // Đặt pivot ở tâm nhóm đang chọn, reset rotation/scale của pivot
     const pivot = pivotRef.current;
     const center = instanceEditorRef.current.getCenter(meshesList);
     pivot.position.copy(center);
@@ -77,7 +74,7 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
 
     setTransform({
       id: uid,
-      indexMesh,
+      type,
       position: trs.position.clone(),
       quaternion: trs.quaternion.clone(),
       scale: trs.scale.clone(),

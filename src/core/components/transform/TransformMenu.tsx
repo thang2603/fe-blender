@@ -2,11 +2,13 @@ import { Box, Flex, Text, TextField } from "@radix-ui/themes";
 import useCanvasStore from "../../stores/useCanvasStore";
 import { useCanvasContext } from "../../canvas/hooks/useCanvasContext";
 import { Euler, Quaternion } from "three";
+import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
 
 const TransformMenu = () => {
   const setTransform = useCanvasStore((state) => state.setTransform);
   const transform = useCanvasStore((state) => state.transform);
-  const { pivotRef } = useCanvasContext();
+  const { pivotRef, instancesRef, transformRef, instanceEditorRef } =
+    useCanvasContext();
 
   const handleChangePosition = (val: number, field: "x" | "y" | "z") => {
     const newCenter = transform.position.clone();
@@ -25,8 +27,9 @@ const TransformMenu = () => {
       default:
         break;
     }
-
     pivot.position.copy(newCenter.clone());
+    transformRef.current.updateFromPivot("translate", pivot);
+    console.log("change");
     setTransform({
       ...transform,
       position: newCenter,
@@ -75,6 +78,15 @@ const TransformMenu = () => {
     });
   };
 
+  const onFocus = () => {
+    console.log("focus");
+    transformRef.current.begin(
+      instancesRef.current as InstancedMesh2[],
+      instanceEditorRef.current,
+      pivotRef.current,
+    );
+  };
+
   return (
     <Box
       maxWidth="200px"
@@ -93,6 +105,7 @@ const TransformMenu = () => {
             placeholder="X"
             type="number"
             value={transform.position.x}
+            onFocus={onFocus}
             onChange={(e) => handleChangePosition(Number(e.target.value), "x")}
           />
           <TextField.Root

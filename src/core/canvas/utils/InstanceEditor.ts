@@ -12,9 +12,17 @@ export class InstanceEditor {
   private _m = new Matrix4();
   _pos = new Vector3();
   private indexByType = new Map<number, string>();
-
+  private typeByIndex = new Map<string, number>();
   getRegistries() {
     return this.registries;
+  }
+
+  getIndexByType() {
+    return this.indexByType;
+  }
+
+  getTypeByIndex() {
+    return this.typeByIndex;
   }
 
   begin(listModels: { type: string }[]) {
@@ -22,6 +30,7 @@ export class InstanceEditor {
     this.selectedIds = listModels.map(() => new Set<string>());
     listModels.forEach((item, index) => {
       this.indexByType.set(index, item.type);
+      this.typeByIndex.set(item.type, index);
     });
   }
 
@@ -68,10 +77,21 @@ export class InstanceEditor {
     return this.registries[meshIndex].getTrsBySlot(mesh, slot);
   }
 
+  getTrsByUid(type: string, meshs: InstancedMesh2[], uid: string) {
+    const indexMesh = this.typeByIndex.get(type);
+    if (indexMesh === undefined) return null;
+    const mesh = meshs[indexMesh];
+    const slot = this.registries[indexMesh].getSlot(uid);
+    if (slot === undefined) return null;
+    return this.getTrsBySlot(indexMesh, mesh, slot);
+  }
+
   // mouse position
   setMousePoinsion(pos: Vector3) {
     this.mousePosition = pos;
   }
+
+  // calulate
   getCenter(meshes: InstancedMesh2[]) {
     const length = this.registries.length;
     const newCenter = INIT_POSITION.clone();

@@ -2,8 +2,8 @@ import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
 import { Matrix4, Object3D, Quaternion, Vector3 } from "three";
 import type { TransformMode } from "../../stores/type";
 import type { InstanceEditor } from "./InstanceEditor";
-const STRIDE = 10; // p(3) + q(4) + s(3)
-const MIN_SCALE = 1e-4;
+import { MIN_SCALE, STRIDE } from "../constants/data";
+
 type Group = {
   meshIndex: number;
   ids: Int32Array;

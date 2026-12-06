@@ -38,8 +38,10 @@ const TransformGroup = () => {
     const pivot = pivotRef.current;
     pivot.quaternion.identity();
     pivot.scale.set(1, 1, 1);
-    const indexMesh = transform.indexMesh;
-    if (indexMesh < 0) return;
+
+    const type = transform.type;
+    const indexMesh = instanceEditorRef.current.getTypeByIndex().get(type);
+    if (!indexMesh) return;
     const mesh = instancesRef.current[indexMesh];
     const slot = instanceEditorRef.current.getSlot(indexMesh, transform.id);
     if (!mesh || slot === undefined) return;
