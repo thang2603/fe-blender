@@ -1,6 +1,5 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useCanvasContext } from "./useCanvasContext";
-import { INSTANCE_TYPES } from "../constants/data";
 import useCanvasStore from "../../stores/useCanvasStore";
 
 const SHORT_CUT = {
@@ -10,37 +9,22 @@ const SHORT_CUT = {
 };
 
 const useShortCut = () => {
-  const { instancesRef, mousePositionRef, registriesRef } = useCanvasContext();
+  const { instancesRef, instanceEditorRef } = useCanvasContext();
 
   const listAddObjects = useCanvasStore((state) => state.listAddObjects);
-  const indexByType = useMemo(() => {
-    const res = new Map<number, string>();
-    INSTANCE_TYPES.forEach((item, index) => {
-      res.set(index, item.type);
-    });
-    return res;
-  }, []);
 
   useEffect(() => {
     const handleKeyDown = async (event: KeyboardEvent) => {
       const key = event.key.toUpperCase();
       const ctrlKey = event.ctrlKey;
-      const instances = instancesRef.current;
-      const mousePosition = mousePositionRef.current;
+      const meshes = instancesRef.current;
 
       if (ctrlKey) {
         event.preventDefault();
         event.stopPropagation();
         switch (key) {
           case SHORT_CUT.ADD:
-            INSTANCE_TYPES.forEach((item, index) => {
-              const mesh = instances[index];
-              registriesRef.current[index].addInstances(
-                mesh,
-                mousePosition,
-                listAddObjects[item.type],
-              );
-            });
+            instanceEditorRef.current.addInstances(listAddObjects, meshes);
             break;
           case SHORT_CUT.SELECT_ALL:
             // selectAll(transformGroup, instancesGroup);
@@ -63,13 +47,7 @@ const useShortCut = () => {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [
-    mousePositionRef,
-    indexByType,
-    instancesRef,
-    listAddObjects,
-    registriesRef,
-  ]);
+  }, [instanceEditorRef, listAddObjects, instancesRef]);
 
   return null;
 };

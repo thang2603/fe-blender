@@ -1,6 +1,5 @@
 import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
 import type { NodeType } from "../../stores/type";
-import { GroupTransformer } from "./GroupTransformer";
 import { InstanceRegistry } from "./InstanceRegistry";
 import { INIT_POSITION } from "../constants/data";
 import { Matrix4, Vector3 } from "three";
@@ -8,12 +7,15 @@ import { generateUniqueId } from "./helper";
 
 export class InstanceEditor {
   private registries: InstanceRegistry[] = [];
-  private groupTransformer: GroupTransformer = new GroupTransformer();
   private selectedIds: Set<string>[] = [];
   private mousePosition = INIT_POSITION.clone();
   private _m = new Matrix4();
   _pos = new Vector3();
   private indexByType = new Map<number, string>();
+
+  getRegistries() {
+    return this.registries;
+  }
 
   begin(listModels: { type: string }[]) {
     this.registries = listModels.map(() => new InstanceRegistry());
@@ -66,6 +68,10 @@ export class InstanceEditor {
     return this.registries[meshIndex].getTrsBySlot(mesh, slot);
   }
 
+  // mouse position
+  setMousePoinsion(pos: Vector3) {
+    this.mousePosition = pos;
+  }
   getCenter(meshes: InstancedMesh2[]) {
     const length = this.registries.length;
     const newCenter = INIT_POSITION.clone();
@@ -99,8 +105,9 @@ export class InstanceEditor {
 
       const type = this.indexByType.get(i);
       if (!type) continue;
-      const data = listAddObjects[type];
-      const count = data.length;
+
+      const data = listAddObjects?.[type];
+      const count = data?.length;
       if (!count) continue;
       let index = 0;
       mesh.addInstances(count, (obj, idx) => {
@@ -116,6 +123,7 @@ export class InstanceEditor {
         this.register(i, idx, item.id, item);
         index++;
       });
+      mesh.computeBVH();
     }
   }
 }

@@ -1,8 +1,6 @@
 import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
 import type { NodeType } from "../../stores/type";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { generateUniqueId } from "./helper";
-import { INIT_POSITION } from "../constants/data";
 
 export class InstanceRegistry {
   slotToUid: (string | undefined)[] = [];
@@ -50,28 +48,5 @@ export class InstanceRegistry {
       quaternion: this._q.clone(),
       scale: this._s.clone(),
     };
-  }
-
-  addInstances(
-    mesh: InstancedMesh2,
-    mousePosition: Vector3,
-    data: NodeType[] | undefined,
-  ) {
-    if (!data) return;
-    let index = 0;
-    mesh.addInstances(data.length, (obj, idx) => {
-      const item: NodeType = {
-        ...data[index],
-        id: generateUniqueId(),
-        position: mousePosition.clone().add(data[index].position),
-      };
-      obj.position.copy(item.position.clone());
-      obj.scale.copy(item.scale.clone());
-      obj.quaternion.copy(item.quaternion.clone());
-
-      this.register(idx, item.id, item);
-      index++;
-    });
-    mesh.computeBVH();
   }
 }

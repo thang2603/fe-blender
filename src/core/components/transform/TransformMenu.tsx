@@ -8,7 +8,6 @@ const TransformMenu = () => {
   const transform = useCanvasStore((state) => state.transform);
   const { pivotRef } = useCanvasContext();
 
-  console.log("TransformMenu render", transform);
   const handleChangePosition = (val: number, field: "x" | "y" | "z") => {
     const newCenter = transform.position.clone();
     const pivot = pivotRef.current;

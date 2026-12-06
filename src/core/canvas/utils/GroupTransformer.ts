@@ -1,7 +1,7 @@
 import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
 import { Matrix4, Object3D, Quaternion, Vector3 } from "three";
 import type { TransformMode } from "../../stores/type";
-import type { InstanceRegistry } from "./InstanceRegistry";
+import type { InstanceEditor } from "./InstanceEditor";
 const STRIDE = 10; // p(3) + q(4) + s(3)
 const MIN_SCALE = 1e-4;
 type Group = {
@@ -41,7 +41,7 @@ export class GroupTransformer {
 
   begin(
     meshes: InstancedMesh2[],
-    registries: InstanceRegistry[],
+    instanceEditor: InstanceEditor,
     pivot: Object3D,
   ) {
     this.meshes = meshes;
@@ -50,10 +50,11 @@ export class GroupTransformer {
     this.startScale.copy(pivot.scale);
 
     this.groups = [];
-    const length = registries.length;
+    const selectedIds = instanceEditor.getSelectedIds();
+    const length = selectedIds.length;
     for (let i = 0; i < length; i++) {
       const mesh = meshes[i];
-      const set = registries[i].getSelectedIds();
+      const set = selectedIds[i];
       if (!mesh || set.size === 0) continue;
 
       const ids = new Int32Array(set.size);
@@ -61,7 +62,7 @@ export class GroupTransformer {
 
       let k = 0;
       for (const uid of set) {
-        const id = registries[i].getSlot(uid);
+        const id = instanceEditor.getSlot(i, uid);
         if (id === undefined) continue;
         ids[k] = id;
         mesh.getMatrixAt(id, this._m);

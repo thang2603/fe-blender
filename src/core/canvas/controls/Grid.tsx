@@ -3,11 +3,11 @@ import type { ThreeEvent } from "@react-three/fiber";
 import { useCanvasContext } from "../hooks/useCanvasContext";
 
 const Grid = () => {
-  const { mousePositionRef } = useCanvasContext();
+  const { instanceEditorRef } = useCanvasContext();
 
   const onPointerMove = (e: ThreeEvent<MouseEvent>) => {
     const point = e.point.clone();
-    mousePositionRef.current = point;
+    instanceEditorRef.current.setMousePoinsion(point);
   };
 
   return (

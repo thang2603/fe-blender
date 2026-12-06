@@ -13,7 +13,7 @@ const KEY_MODE: Record<string, TransformMode> = {
 };
 
 const TransformGroup = () => {
-  const { pivotRef, instancesRef, registriesRef, transformRef } =
+  const { pivotRef, instancesRef, transformRef, instanceEditorRef } =
     useCanvasContext();
   const [mode, setMode] = useState<TransformMode>("translate");
   // const transformer = useRef<GroupTransformer>(new GroupTransformer());
@@ -23,7 +23,7 @@ const TransformGroup = () => {
   const handleStart = () => {
     transformRef.current.begin(
       instancesRef.current as InstancedMesh2[],
-      registriesRef.current,
+      instanceEditorRef.current,
       pivotRef.current,
     );
   };
@@ -33,7 +33,7 @@ const TransformGroup = () => {
   };
 
   const handleEnd = () => {
-    const records = transformRef.current.end();
+    transformRef.current.end();
     // // TODO: đẩy `records` vào undo stack nếu cần
     const pivot = pivotRef.current;
     pivot.quaternion.identity();
@@ -41,10 +41,10 @@ const TransformGroup = () => {
     const indexMesh = transform.indexMesh;
     if (indexMesh < 0) return;
     const mesh = instancesRef.current[indexMesh];
-    const slot = registriesRef.current[indexMesh].getSlot(transform.id);
+    const slot = instanceEditorRef.current.getSlot(indexMesh, transform.id);
     if (!mesh || slot === undefined) return;
 
-    const trs = registriesRef.current[indexMesh].getTrsBySlot(mesh, slot);
+    const trs = instanceEditorRef.current.getTrsBySlot(indexMesh, mesh, slot);
     setTransform({
       ...transform,
       position: trs.position.clone(),

@@ -7,7 +7,6 @@ import type { ThreeEvent } from "@react-three/fiber";
 import { useCanvasContext } from "../hooks/useCanvasContext";
 import type { Mesh2 } from "../../stores/type";
 import useCanvasStore from "../../stores/useCanvasStore";
-import { INIT_POSITION } from "../constants/data";
 
 type InstanceMeshProps = {
   type: string;
@@ -18,7 +17,7 @@ const CAPACITY = 100;
 
 const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
   const { meshes, materials } = useGLTF(`/models/${type}.glb`);
-  const { instancesRef, pivotRef, registriesRef } = useCanvasContext();
+  const { instancesRef, pivotRef, instanceEditorRef } = useCanvasContext();
   const setTransform = useCanvasStore((state) => state.setTransform);
 
   const scene = useMemo(() => {
@@ -51,40 +50,30 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
     const slot = event.instanceId;
 
     if (slot === undefined) return;
-
-    const meshesList = instancesRef.current as unknown as InstancedMesh2[];
+    console.log(slot);
+    const meshesList = instancesRef.current as InstancedMesh2[];
     if (!meshesList[indexMesh]) return;
-    const uid = registriesRef.current[indexMesh].getUid(slot);
+    const uid = instanceEditorRef.current.getUid(indexMesh, slot);
 
+    console.log(uid);
     if (!uid) return;
     if (event.shiftKey) {
-      registriesRef.current[indexMesh].setSelected(uid);
+      instanceEditorRef.current.setSelected(indexMesh, uid);
     } else {
-      registriesRef.current[indexMesh].selectOnly(uid);
+      instanceEditorRef.current.selectOnly(indexMesh, uid);
     }
     console.log("onClick", event);
     // Đặt pivot ở tâm nhóm đang chọn, reset rotation/scale của pivot
     const pivot = pivotRef.current;
-    const length = registriesRef.current.length;
-    const newCenter = INIT_POSITION.clone();
-    let tempCount = 0;
-    for (let i = 0; i < length; i++) {
-      const { center, count } = registriesRef.current[i].getCenter(
-        meshesList[i],
-      );
-      newCenter.add(center);
-      tempCount += count;
-    }
-    const center =
-      tempCount > 0 ? newCenter.divideScalar(tempCount) : INIT_POSITION.clone();
+    const center = instanceEditorRef.current.getCenter(meshesList);
     pivot.position.copy(center);
     pivot.quaternion.identity();
     pivot.scale.set(1, 1, 1);
-    const trs = registriesRef.current[indexMesh].getTrsBySlot(
+    const trs = instanceEditorRef.current.getTrsBySlot(
+      indexMesh,
       meshesList[indexMesh],
       slot,
     );
-    console.log("trs", trs);
 
     setTransform({
       id: uid,
