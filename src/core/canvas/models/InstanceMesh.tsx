@@ -63,15 +63,11 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
     }
     const pivot = pivotRef.current;
     const center = instanceEditorRef.current.getCenter(meshesList);
-    pivot.position.copy(center);
+    pivot.position.copy(center.clone());
     pivot.quaternion.identity();
     pivot.scale.set(1, 1, 1);
-    const trs = instanceEditorRef.current.getTrsBySlot(
-      indexMesh,
-      meshesList[indexMesh],
-      slot,
-    );
-
+    const trs = instanceEditorRef.current.getTrsBySlot(type, meshesList, slot);
+    if (!trs) return;
     setTransform({
       id: uid,
       type,

@@ -162,9 +162,10 @@ export class GroupTransformer {
   }
 
   /** Gọi lúc mouseUp: cập nhật BVH, trả về dữ liệu before/after cho undo */
-  end(): TransformRecord[] {
+  end(pivot: Object3D): TransformRecord[] {
     const records: TransformRecord[] = [];
-
+    pivot.quaternion.identity();
+    pivot.scale.set(1, 1, 1);
     for (const { meshIndex, ids, start } of this.groups) {
       const mesh = this.meshes[meshIndex] as InstancedMesh2;
       const after = new Float32Array(start.length);
@@ -183,6 +184,7 @@ export class GroupTransformer {
 
     this.groups = [];
     this.active = false;
+
     return records;
   }
 

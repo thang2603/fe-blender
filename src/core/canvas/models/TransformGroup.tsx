@@ -16,7 +16,6 @@ const TransformGroup = () => {
   const { pivotRef, instancesRef, transformRef, instanceEditorRef } =
     useCanvasContext();
   const [mode, setMode] = useState<TransformMode>("translate");
-  // const transformer = useRef<GroupTransformer>(new GroupTransformer());
   const setTransform = useCanvasStore((state) => state.setTransform);
   const transform = useCanvasStore((state) => state.transform);
 
@@ -33,20 +32,13 @@ const TransformGroup = () => {
   };
 
   const handleEnd = () => {
-    transformRef.current.end();
-    // // TODO: đẩy `records` vào undo stack nếu cần
-    const pivot = pivotRef.current;
-    pivot.quaternion.identity();
-    pivot.scale.set(1, 1, 1);
-
-    const type = transform.type;
-    const indexMesh = instanceEditorRef.current.getTypeByIndex().get(type);
-    if (!indexMesh) return;
-    const mesh = instancesRef.current[indexMesh];
-    const slot = instanceEditorRef.current.getSlot(indexMesh, transform.id);
-    if (!mesh || slot === undefined) return;
-
-    const trs = instanceEditorRef.current.getTrsBySlot(indexMesh, mesh, slot);
+    transformRef.current.end(pivotRef.current);
+    const trs = instanceEditorRef.current.getTrsByUid(
+      transform.type,
+      instancesRef.current,
+      transform.id,
+    );
+    if (!trs) return;
     setTransform({
       ...transform,
       position: trs.position.clone(),

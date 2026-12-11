@@ -73,17 +73,19 @@ export class InstanceEditor {
     return this.selectedIds;
   }
 
-  getTrsBySlot(meshIndex: number, mesh: InstancedMesh2, slot: number) {
-    return this.registries[meshIndex].getTrsBySlot(mesh, slot);
-  }
-
-  getTrsByUid(type: string, meshs: InstancedMesh2[], uid: string) {
+  getTrsBySlot(type: string, meshes: InstancedMesh2[], slot: number) {
     const indexMesh = this.typeByIndex.get(type);
     if (indexMesh === undefined) return null;
-    const mesh = meshs[indexMesh];
+    const mesh = meshes[indexMesh];
+    return this.registries[indexMesh].getTrsBySlot(mesh, slot);
+  }
+
+  getTrsByUid(type: string, meshes: InstancedMesh2[], uid: string) {
+    const indexMesh = this.typeByIndex.get(type);
+    if (indexMesh === undefined) return null;
     const slot = this.registries[indexMesh].getSlot(uid);
     if (slot === undefined) return null;
-    return this.getTrsBySlot(indexMesh, mesh, slot);
+    return this.getTrsBySlot(type, meshes, slot);
   }
 
   // mouse position
@@ -96,21 +98,25 @@ export class InstanceEditor {
     const length = this.registries.length;
     const newCenter = INIT_POSITION.clone();
     let count = 0;
-
+    console.log(this.selectedIds);
+    console.log(length);
+    console.log("Count", count);
     for (let i = 0; i < length; i++) {
       const mesh = meshes[i];
       const set = this.selectedIds[i];
       const registry = this.registries[i];
       const tempCount = set.size;
+      console.log(tempCount);
       for (const uid of set) {
         const slot = registry.getSlot(uid);
         if (slot === undefined) continue;
         mesh.getMatrixAt(slot, this._m);
         this._pos.setFromMatrixPosition(this._m);
         newCenter.add(this._pos);
-        count += tempCount;
       }
+      count += tempCount;
     }
+    console.log(count);
     if (count > 0) return newCenter.divideScalar(count).clone();
     return newCenter;
   }
