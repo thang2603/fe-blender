@@ -10,6 +10,12 @@ type Group = {
   start: Float32Array; // snapshot TRS lúc begin
 };
 
+type TRSPatch = {
+  position?: Vector3;
+  quaternion?: Quaternion;
+  scale?: Vector3;
+};
+
 // Kết quả trả về cho undo/redo
 export type TransformRecord = {
   meshIndex: number;
@@ -38,6 +44,39 @@ export class GroupTransformer {
   private startScale = new Vector3(1, 1, 1);
 
   private active = false;
+
+  updateOnly(
+    meshes: InstancedMesh2[],
+    instanceEditor: InstanceEditor,
+    pivot: Object3D,
+    type: string,
+    uid: string,
+    patch: TRSPatch,
+  ) {
+    const typeByIndex = instanceEditor.getTypeByIndex();
+    const indexMesh = typeByIndex.get(type);
+    if (indexMesh === undefined) return;
+    const slot = instanceEditor.getSlot(indexMesh, uid);
+    if (slot === undefined) return;
+    const mesh = meshes[indexMesh];
+    mesh.getMatrixAt(slot, this._m);
+    this._m.decompose(this._p, this._q, this._s);
+    if (patch.position) this._p.copy(patch.position.clone());
+    if (patch.quaternion) this._q.copy(patch.quaternion.clone()).normalize();
+    if (patch.scale) {
+      this._s.set(
+        Math.max(patch.scale.x, 1e-4), // tránh ma trận suy biến
+        Math.max(patch.scale.y, 1e-4),
+        Math.max(patch.scale.z, 1e-4),
+      );
+    }
+    this._m.compose(this._p, this._q, this._s);
+    mesh.setMatrixAt(slot, this._m);
+    mesh?.bvh?.move(slot);
+    pivot.position.copy(this._p.clone());
+    pivot.quaternion.identity();
+    pivot.scale.set(1, 1, 1);
+  }
 
   begin(
     meshes: InstancedMesh2[],

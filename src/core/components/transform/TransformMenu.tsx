@@ -1,8 +1,9 @@
 import { Box, Flex, Text, TextField } from "@radix-ui/themes";
 import useCanvasStore from "../../stores/useCanvasStore";
 import { useCanvasContext } from "../../canvas/hooks/useCanvasContext";
-import { Euler, Quaternion } from "three";
-
+import { Euler, MathUtils, Quaternion } from "three";
+const DEG2RAD = MathUtils.DEG2RAD;
+const _euler = new Euler();
 const TransformMenu = () => {
   const setTransform = useCanvasStore((state) => state.setTransform);
   const transform = useCanvasStore((state) => state.transform);
@@ -10,7 +11,9 @@ const TransformMenu = () => {
     useCanvasContext();
 
   const handleChangePosition = (val: number, field: "x" | "y" | "z") => {
+    if (!instanceEditorRef.current.isSelectedOnly()) return;
     const newCenter = transform.position.clone();
+
     const pivot = pivotRef.current;
     if (!pivot) return;
     switch (field) {
@@ -27,24 +30,39 @@ const TransformMenu = () => {
         break;
     }
     pivot.position.copy(newCenter.clone());
-    console.log("change");
-    setTransform({
+
+    const newTrs = {
       ...transform,
       position: newCenter,
-    });
+    };
+    transformRef.current.updateOnly(
+      instancesRef.current,
+      instanceEditorRef.current,
+      pivot,
+      newTrs.type,
+      newTrs.id,
+      { position: newCenter },
+    );
+    setTransform(newTrs);
   };
 
   const handleChangeQuaternion = (val: number, field: "x" | "y" | "z") => {
+    if (!instanceEditorRef.current.isSelectedOnly()) return;
+    if (!Number.isFinite(val)) return;
+    const newQuat = transform.quaternion.clone();
+    newQuat[field] = val;
+    if (newQuat.lengthSq() < 1e-8) return; // tránh quaternion 0 gây NaN khi normalize
+    newQuat.normalize();
     const pivot = pivotRef.current;
-    if (!pivot) return;
-    const nextEuler = new Euler().setFromQuaternion(
-      transform.quaternion.clone(),
-      "XYZ",
-    );
-    nextEuler[field] = val;
-    const newQuat = new Quaternion().setFromEuler(nextEuler);
 
-    pivot.quaternion.copy(newQuat.clone());
+    transformRef.current.updateOnly(
+      instancesRef.current,
+      instanceEditorRef.current,
+      pivot,
+      transform.type,
+      transform.id,
+      { quaternion: newQuat.clone() },
+    );
     setTransform({
       ...transform,
       quaternion: newQuat.clone(),
@@ -52,6 +70,7 @@ const TransformMenu = () => {
   };
 
   const handleChangeScale = (val: number, field: "x" | "y" | "z") => {
+    if (!instanceEditorRef.current.isSelectedOnly()) return;
     const newScale = transform.scale.clone();
     const pivot = pivotRef.current;
     if (!pivot) return;
@@ -68,8 +87,18 @@ const TransformMenu = () => {
       default:
         break;
     }
-
-    pivot.scale.copy(newScale.clone());
+    const newTrs = {
+      ...transform,
+      scale: newScale,
+    };
+    transformRef.current.updateOnly(
+      instancesRef.current,
+      instanceEditorRef.current,
+      pivot,
+      newTrs.type,
+      newTrs.id,
+      { scale: newScale },
+    );
     setTransform({
       ...transform,
       scale: newScale,
@@ -118,7 +147,7 @@ const TransformMenu = () => {
             placeholder="X"
             type="number"
             step={1}
-            value={Math.round(transform.quaternion.x * 180)}
+            value={transform.quaternion.x}
             onChange={(e) =>
               handleChangeQuaternion(Number(e.target.value), "x")
             }
@@ -128,7 +157,7 @@ const TransformMenu = () => {
             placeholder="Y"
             type="number"
             step={1}
-            value={Math.round(transform.quaternion.y * 180)}
+            value={transform.quaternion.y}
             onChange={(e) =>
               handleChangeQuaternion(Number(e.target.value), "y")
             }
@@ -138,7 +167,7 @@ const TransformMenu = () => {
             placeholder="Z"
             type="number"
             step={1}
-            value={Math.round(transform.quaternion.z * 180)}
+            value={transform.quaternion.z}
             onChange={(e) =>
               handleChangeQuaternion(Number(e.target.value), "z")
             }

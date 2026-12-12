@@ -88,6 +88,16 @@ export class InstanceEditor {
     return this.getTrsBySlot(type, meshes, slot);
   }
 
+  isSelectedOnly() {
+    const length = this.selectedIds.length;
+    let count = 0;
+    for (let i = 0; i < length; i++) {
+      const size = this.selectedIds[i].size;
+      count += size;
+      if (count > 1) return false;
+    }
+    return true;
+  }
   // mouse position
   setMousePoinsion(pos: Vector3) {
     this.mousePosition = pos;
@@ -98,15 +108,11 @@ export class InstanceEditor {
     const length = this.registries.length;
     const newCenter = INIT_POSITION.clone();
     let count = 0;
-    console.log(this.selectedIds);
-    console.log(length);
-    console.log("Count", count);
     for (let i = 0; i < length; i++) {
       const mesh = meshes[i];
       const set = this.selectedIds[i];
       const registry = this.registries[i];
       const tempCount = set.size;
-      console.log(tempCount);
       for (const uid of set) {
         const slot = registry.getSlot(uid);
         if (slot === undefined) continue;
@@ -116,7 +122,6 @@ export class InstanceEditor {
       }
       count += tempCount;
     }
-    console.log(count);
     if (count > 0) return newCenter.divideScalar(count).clone();
     return newCenter;
   }
