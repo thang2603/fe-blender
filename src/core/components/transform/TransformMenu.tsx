@@ -2,13 +2,27 @@ import { Box, Flex, Text, TextField } from "@radix-ui/themes";
 import useCanvasStore from "../../stores/useCanvasStore";
 import { useCanvasContext } from "../../canvas/hooks/useCanvasContext";
 import { Euler, MathUtils, Quaternion } from "three";
-const DEG2RAD = MathUtils.DEG2RAD;
+import { INIT_QUATERNION } from "../../canvas/constants/data";
+import { useState } from "react";
 const _euler = new Euler();
 const TransformMenu = () => {
   const setTransform = useCanvasStore((state) => state.setTransform);
   const transform = useCanvasStore((state) => state.transform);
+  const [rotation, setRotation] = useState({ x: 0, y: 0, z: 0 });
   const { pivotRef, instancesRef, transformRef, instanceEditorRef } =
     useCanvasContext();
+
+  const quaternionToDegrees = (
+    q: Quaternion,
+    order: "XYZ" | "YXZ" | "ZXY" = "XYZ",
+  ) => {
+    _euler.setFromQuaternion(q, order);
+    return {
+      x: _euler.x * MathUtils.RAD2DEG,
+      y: _euler.y * MathUtils.RAD2DEG,
+      z: _euler.z * MathUtils.RAD2DEG,
+    };
+  };
 
   const handleChangePosition = (val: number, field: "x" | "y" | "z") => {
     if (!instanceEditorRef.current.isSelectedOnly()) return;
@@ -54,6 +68,19 @@ const TransformMenu = () => {
     if (newQuat.lengthSq() < 1e-8) return; // tránh quaternion 0 gây NaN khi normalize
     newQuat.normalize();
     const pivot = pivotRef.current;
+    const newRotation = {
+      ...rotation,
+      [field]: val,
+    };
+
+    const q = INIT_QUATERNION.clone().setFromEuler(
+      _euler.set(
+        newRotation.x * MathUtils.DEG2RAD,
+        newRotation.y * MathUtils.DEG2RAD,
+        newRotation.z * MathUtils.DEG2RAD,
+        "XYZ",
+      ),
+    );
 
     transformRef.current.updateOnly(
       instancesRef.current,
@@ -61,11 +88,13 @@ const TransformMenu = () => {
       pivot,
       transform.type,
       transform.id,
-      { quaternion: newQuat.clone() },
+      { quaternion: q.clone() },
     );
+
+    setRotation(newRotation);
     setTransform({
       ...transform,
-      quaternion: newQuat.clone(),
+      quaternion: q.clone(),
     });
   };
 
@@ -97,11 +126,11 @@ const TransformMenu = () => {
       pivot,
       newTrs.type,
       newTrs.id,
-      { scale: newScale },
+      { scale: newScale.clone() },
     );
     setTransform({
       ...transform,
-      scale: newScale,
+      scale: newScale.clone(),
     });
   };
 
@@ -147,7 +176,7 @@ const TransformMenu = () => {
             placeholder="X"
             type="number"
             step={1}
-            value={transform.quaternion.x}
+            value={rotation.x}
             onChange={(e) =>
               handleChangeQuaternion(Number(e.target.value), "x")
             }
@@ -157,7 +186,7 @@ const TransformMenu = () => {
             placeholder="Y"
             type="number"
             step={1}
-            value={transform.quaternion.y}
+            value={rotation.y}
             onChange={(e) =>
               handleChangeQuaternion(Number(e.target.value), "y")
             }
@@ -167,7 +196,7 @@ const TransformMenu = () => {
             placeholder="Z"
             type="number"
             step={1}
-            value={transform.quaternion.z}
+            value={rotation.z}
             onChange={(e) =>
               handleChangeQuaternion(Number(e.target.value), "z")
             }

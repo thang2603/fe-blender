@@ -3,11 +3,12 @@ import { Matrix4, Object3D, Quaternion, Vector3 } from "three";
 import type { TransformMode } from "../../stores/type";
 import type { InstanceEditor } from "./InstanceEditor";
 import { MIN_SCALE, STRIDE } from "../constants/data";
+import { snap5 } from "./helper";
 
 type Group = {
   meshIndex: number;
   ids: Int32Array;
-  start: Float32Array; // snapshot TRS lúc begin
+  start: Float64Array; // snapshot TRS lúc begin
 };
 
 type TRSPatch = {
@@ -20,8 +21,8 @@ type TRSPatch = {
 export type TransformRecord = {
   meshIndex: number;
   ids: Int32Array;
-  before: Float32Array;
-  after: Float32Array;
+  before: Float64Array;
+  after: Float64Array;
 };
 
 export class GroupTransformer {
@@ -97,7 +98,7 @@ export class GroupTransformer {
       if (!mesh || set.size === 0) continue;
 
       const ids = new Int32Array(set.size);
-      const start = new Float32Array(set.size * STRIDE);
+      const start = new Float64Array(set.size * STRIDE);
 
       let k = 0;
       for (const uid of set) {
@@ -106,6 +107,9 @@ export class GroupTransformer {
         ids[k] = id;
         mesh.getMatrixAt(id, this._m);
         this._m.decompose(this._p, this._q, this._s);
+        this._p.set(snap5(this._p.x), snap5(this._p.y), snap5(this._p.z));
+        this._s.set(snap5(this._s.x), snap5(this._s.y), snap5(this._s.z));
+        this._q.normalize();
         this._p.toArray(start, k * STRIDE);
         this._q.normalize().toArray(start, k * STRIDE + 3);
         this._s.toArray(start, k * STRIDE + 7);
@@ -207,11 +211,13 @@ export class GroupTransformer {
     pivot.scale.set(1, 1, 1);
     for (const { meshIndex, ids, start } of this.groups) {
       const mesh = this.meshes[meshIndex] as InstancedMesh2;
-      const after = new Float32Array(start.length);
+      const after = new Float64Array(start.length);
 
       for (let k = 0; k < ids.length; k++) {
         mesh.getMatrixAt(ids[k], this._m);
         this._m.decompose(this._p, this._q, this._s);
+        this._p.set(snap5(this._p.x), snap5(this._p.y), snap5(this._p.z));
+        this._s.set(snap5(this._s.x), snap5(this._s.y), snap5(this._s.z));
         this._p.toArray(after, k * STRIDE);
         this._q.normalize().toArray(after, k * STRIDE + 3);
         this._s.toArray(after, k * STRIDE + 7);

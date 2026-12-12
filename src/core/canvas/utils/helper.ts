@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-
+const PRECISION = 1e5;
 export async function copyJsonToClipboard<T>(data: T): Promise<boolean> {
   try {
     const jsonString = JSON.stringify(data, null, 2);
@@ -32,3 +32,5 @@ export async function pasteJsonFromClipboard<T>(): Promise<T | null> {
 export const generateUniqueId = () => {
   return Date.now().toString() + Math.random().toString(36).substring(2, 15);
 };
+
+export const snap5 = (v: number) => Math.round(v * PRECISION) / PRECISION;
