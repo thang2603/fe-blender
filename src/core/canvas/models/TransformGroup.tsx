@@ -5,6 +5,7 @@ import { useCanvasContext } from "../hooks/useCanvasContext";
 import type { TransformMode } from "../../stores/type";
 
 import useCanvasStore from "../../stores/useCanvasStore";
+import { quaternionToDegrees } from "../utils/helper";
 
 const KEY_MODE: Record<string, TransformMode> = {
   Q: "translate",
@@ -44,6 +45,7 @@ const TransformGroup = () => {
       position: trs.position.clone(),
       quaternion: trs.quaternion.clone(),
       scale: trs.scale.clone(),
+      rotation: quaternionToDegrees(trs.quaternion.clone()),
       color: "#0000000",
       opacity: 1,
     });

@@ -14,6 +14,7 @@ const initState = {
     position: INIT_POSITION.clone(),
     quaternion: INIT_QUATERNION.clone(),
     scale: INIT_SCALE.clone(),
+    rotation: INIT_POSITION.clone(),
     opacity: 1,
     color: "#0000000",
   },

@@ -7,6 +7,7 @@ import type { ThreeEvent } from "@react-three/fiber";
 import { useCanvasContext } from "../hooks/useCanvasContext";
 import type { Mesh2 } from "../../stores/type";
 import useCanvasStore from "../../stores/useCanvasStore";
+import { quaternionToDegrees } from "../utils/helper";
 
 type InstanceMeshProps = {
   type: string;
@@ -53,8 +54,6 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
     const meshesList = instancesRef.current as InstancedMesh2[];
     if (!meshesList[indexMesh]) return;
     const uid = instanceEditorRef.current.getUid(indexMesh, slot);
-
-    console.log(uid);
     if (!uid) return;
     if (event.shiftKey) {
       instanceEditorRef.current.setSelected(indexMesh, uid);
@@ -74,6 +73,7 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
       position: trs.position.clone(),
       quaternion: trs.quaternion.clone(),
       scale: trs.scale.clone(),
+      rotation: quaternionToDegrees(trs.quaternion.clone()),
       color: "#0000000",
       opacity: 1,
     });

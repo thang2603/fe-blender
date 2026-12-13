@@ -7,7 +7,6 @@ export class InstanceRegistry {
   slotToUid: (string | undefined)[] = [];
   uidToSlot = new Map<string, number>();
   data: (NodeType | undefined)[] = [];
-  // selectedIds: Set<string> = new Set<string>();
   _m = new Matrix4();
   _q = new Quaternion();
   _s = new Vector3();
