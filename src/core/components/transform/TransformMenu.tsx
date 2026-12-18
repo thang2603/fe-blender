@@ -229,6 +229,10 @@ const TransformMenu = () => {
             onChange={(e) => handleChangeScale(Number(e.target.value), "z")}
           />
         </Flex>
+        <Flex className="items-center gap-2">
+          <Text size={"1"}>Color</Text>
+          <input type="color" />
+        </Flex>
       </Flex>
     </Box>
   );
