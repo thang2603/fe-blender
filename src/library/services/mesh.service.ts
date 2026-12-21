@@ -1,12 +1,15 @@
 import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
 import type { MeshInterface } from "../interfaces/mesh.interface";
 import type { InstanceType } from "../types/instance.type";
-import { Matrix4, Quaternion, Vector3 } from "three";
-import { snap5 } from "../hepper";
-
+import { Matrix4, Object3D, Quaternion, Vector3 } from "three";
+import { formatVector, snap5 } from "../hepper";
+import type { TransformControlsMode } from "three/examples/jsm/Addons.js";
+const STRIDE = 10;
+const MIN_SCALE = 1e-4;
 export class MeshService implements MeshInterface {
   private slotToUid: string[];
   private uidToSlot: Map<string, number>;
+  private selected: Set<string>;
 
   private mesh: InstancedMesh2;
   private _m: Matrix4;
@@ -14,15 +17,26 @@ export class MeshService implements MeshInterface {
   private _p: Vector3;
   private _q: Quaternion;
   private _s: Vector3;
+  private origin: Vector3;
+  private startQuat: Quaternion;
+  private startScale: Vector3;
+  private _logD: Vector3;
+  private startTransform: Float32Array | undefined;
   constructor(mesh: InstancedMesh2) {
     this.mesh = mesh;
     this.slotToUid = [];
     this.uidToSlot = new Map<string, number>();
+    this.selected = new Set<string>();
+    // transform
     this._m = new Matrix4();
     this._m = new Matrix4();
     this._q = new Quaternion();
     this._s = new Vector3();
     this._p = new Vector3();
+    this.origin = new Vector3();
+    this.startQuat = new Quaternion();
+    this.startScale = new Vector3(1, 1, 1);
+    this._logD = new Vector3();
   }
 
   add(instances: InstanceType[]) {
@@ -43,7 +57,8 @@ export class MeshService implements MeshInterface {
 
   updatePosition(slot: number, value: Vector3) {
     const { quaternion, scale } = this.getValueInstanceBySlot(slot);
-    this._m.compose(value.clone(), quaternion, scale);
+    const newPosition = formatVector(value);
+    this._m.compose(newPosition, quaternion, scale);
     this.mesh.setMatrixAt(slot, this._m);
   }
 
@@ -55,14 +70,19 @@ export class MeshService implements MeshInterface {
 
   updateScale(slot: number, value: Vector3) {
     const { quaternion, position } = this.getValueInstanceBySlot(slot);
-    this._m.compose(position, quaternion, value.clone());
+    const newScale = formatVector(value);
+    this._m.compose(position, quaternion, newScale);
     this.mesh.setMatrixAt(slot, this._m);
   }
 
   delete(uid: string) {
     const slot = this.getSlotByUid(uid);
     if (slot !== undefined) {
-      this.slotToUid[slot] = "";
+      const lastUid = this.slotToUid[-1];
+      if (lastUid !== undefined) {
+        this.slotToUid[slot] = lastUid;
+        this.slotToUid.pop();
+      }
     }
   }
 
@@ -70,6 +90,116 @@ export class MeshService implements MeshInterface {
     this.slotToUid = [];
     this.uidToSlot.clear();
   }
+
+  //selected
+  selectOnly(slot: number) {
+    const uid = this.getUidBySlot(slot);
+    this.selected.clear();
+    if (uid) {
+      this.selected.add(uid);
+    }
+  }
+
+  toggleSelect(slot: number) {
+    const uid = this.getUidBySlot(slot);
+    if (uid) {
+      const isSelected = this.selected.has(uid);
+      if (isSelected) {
+        this.selected.delete(uid);
+      } else {
+        this.selected.add(uid);
+      }
+    }
+  }
+
+  getSelected() {
+    return this.selected;
+  }
+
+  // transform multiple
+
+  beginTransform(pivot: Object3D) {
+    this.origin.copy(pivot.position);
+    this.startQuat.copy(pivot.quaternion);
+    this.startScale.copy(pivot.scale);
+    const size = this.selected.size;
+    this.startTransform = new Float32Array(size * STRIDE);
+    for (const uid of this.selected) {
+      const slot = this.getSlotByUid(uid);
+      if (slot !== undefined) {
+        const { position, quaternion, scale } =
+          this.getValueInstanceBySlot(slot);
+        position.toArray(this.startTransform, slot * STRIDE);
+        quaternion.normalize().toArray(this.startTransform, slot * STRIDE + 3);
+        scale.toArray(this.startTransform, slot * STRIDE + 7);
+      }
+    }
+    return this.startTransform;
+  }
+
+  updateTransform(
+    mode: TransformControlsMode,
+    dPos: Vector3,
+    dQuat: Quaternion,
+    dScale: Vector3,
+  ) {
+    const sx = Math.max(dScale.x, MIN_SCALE);
+    const sy = Math.max(dScale.y, MIN_SCALE);
+    const sz = Math.max(dScale.z, MIN_SCALE);
+    this._logD.set(Math.log(sx), Math.log(sy), Math.log(sz));
+    const origin = this.origin;
+    if (this.startTransform !== undefined) {
+      for (const uid of this.selected) {
+        const slot = this.getSlotByUid(uid);
+        if (slot !== undefined) {
+          const o = slot * STRIDE;
+
+          this._p.fromArray(this.startTransform, o);
+          this._q.fromArray(this.startTransform, o + 3);
+          this._s.fromArray(this.startTransform, o + 7);
+          switch (mode) {
+            case "translate":
+              this._p.add(dPos);
+              break;
+
+            case "rotate":
+              this._p.sub(origin).applyQuaternion(dQuat).add(origin);
+              this._q.premultiply(dQuat).normalize();
+              break;
+            case "scale": {
+              this._p.sub(origin);
+              this._p
+                .set(this._p.x * sx, this._p.y * sy, this._p.z * sz)
+                .add(origin);
+
+              // đổi hệ số giãn từ trục world sang trục local của instance
+              const e = this._m.makeRotationFromQuaternion(this._q).elements;
+              this._s.x *= Math.exp(
+                e[0] * e[0] * this._logD.x +
+                  e[1] * e[1] * this._logD.y +
+                  e[2] * e[2] * this._logD.z,
+              );
+              this._s.y *= Math.exp(
+                e[4] * e[4] * this._logD.x +
+                  e[5] * e[5] * this._logD.y +
+                  e[6] * e[6] * this._logD.z,
+              );
+              this._s.z *= Math.exp(
+                e[8] * e[8] * this._logD.x +
+                  e[9] * e[9] * this._logD.y +
+                  e[10] * e[10] * this._logD.z,
+              );
+              break;
+            }
+          }
+          this._m.compose(this._p, this._q, this._s);
+          this.mesh.setMatrixAt(slot, this._m);
+        }
+      }
+    }
+  }
+
+  endTransform() {}
 
   getSlotByUid(uid: string) {
     return this.uidToSlot.get(uid);
@@ -85,6 +215,7 @@ export class MeshService implements MeshInterface {
     this._m.decompose(this._p, this._q, this._s);
     this._p.set(snap5(this._p.x), snap5(this._p.y), snap5(this._p.z));
     this._s.set(snap5(this._s.x), snap5(this._s.y), snap5(this._s.z));
+    this._q.normalize();
     return {
       uid,
       position: this._p.clone(),
