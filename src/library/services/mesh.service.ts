@@ -21,6 +21,10 @@ export class MeshService implements MeshInterface {
   private startQuat: Quaternion;
   private startScale: Vector3;
   private _logD: Vector3;
+  private _dPos: Vector3;
+  private _dScale: Vector3;
+  private _dQuat: Quaternion;
+  private _inv: Quaternion;
   private startTransform: Float32Array | undefined;
   constructor(mesh: InstancedMesh2) {
     this.mesh = mesh;
@@ -37,6 +41,10 @@ export class MeshService implements MeshInterface {
     this.startQuat = new Quaternion();
     this.startScale = new Vector3(1, 1, 1);
     this._logD = new Vector3();
+    this._dPos = new Vector3();
+    this._dScale = new Vector3();
+    this._dQuat = new Quaternion();
+    this._inv = new Quaternion();
   }
 
   add(instances: InstanceType[]) {
@@ -75,15 +83,20 @@ export class MeshService implements MeshInterface {
     this.mesh.setMatrixAt(slot, this._m);
   }
 
-  delete(uid: string) {
-    const slot = this.getSlotByUid(uid);
-    if (slot !== undefined) {
-      const lastUid = this.slotToUid[-1];
-      if (lastUid !== undefined) {
-        this.slotToUid[slot] = lastUid;
-        this.slotToUid.pop();
+  delete() {
+    const slotsRemove: number[] = [];
+    for (const uid of this.selected) {
+      const slot = this.getSlotByUid(uid);
+      if (slot !== undefined) {
+        const lastUid = this.slotToUid[-1];
+        if (lastUid !== undefined) {
+          this.slotToUid[slot] = lastUid;
+          this.slotToUid.pop();
+          slotsRemove.push(slot);
+        }
       }
     }
+    this.mesh.removeInstances(...slotsRemove);
   }
 
   clear() {
@@ -137,15 +150,16 @@ export class MeshService implements MeshInterface {
     return this.startTransform;
   }
 
-  updateTransform(
-    mode: TransformControlsMode,
-    dPos: Vector3,
-    dQuat: Quaternion,
-    dScale: Vector3,
-  ) {
-    const sx = Math.max(dScale.x, MIN_SCALE);
-    const sy = Math.max(dScale.y, MIN_SCALE);
-    const sz = Math.max(dScale.z, MIN_SCALE);
+  updateTransform(mode: TransformControlsMode, pivot: Object3D) {
+    this._dPos.copy(pivot.position).sub(this.origin);
+    this._dQuat
+      .copy(pivot.quaternion)
+      .multiply(this._inv.copy(this.startQuat).invert())
+      .normalize();
+    this._dScale.copy(pivot.scale).divide(this.startScale);
+    const sx = Math.max(this._dScale.x, MIN_SCALE);
+    const sy = Math.max(this._dScale.y, MIN_SCALE);
+    const sz = Math.max(this._dScale.z, MIN_SCALE);
     this._logD.set(Math.log(sx), Math.log(sy), Math.log(sz));
     const origin = this.origin;
     if (this.startTransform !== undefined) {
@@ -159,12 +173,12 @@ export class MeshService implements MeshInterface {
           this._s.fromArray(this.startTransform, o + 7);
           switch (mode) {
             case "translate":
-              this._p.add(dPos);
+              this._p.add(this._dPos);
               break;
 
             case "rotate":
-              this._p.sub(origin).applyQuaternion(dQuat).add(origin);
-              this._q.premultiply(dQuat).normalize();
+              this._p.sub(origin).applyQuaternion(this._dQuat).add(origin);
+              this._q.premultiply(this._dQuat).normalize();
               break;
             case "scale": {
               this._p.sub(origin);
