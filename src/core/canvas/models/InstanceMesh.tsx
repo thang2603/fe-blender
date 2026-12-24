@@ -1,24 +1,22 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { type BufferGeometry, type Material } from "three";
-import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
+import { InstancedMesh2 } from "@three.ez/instanced-mesh";
 import "./extend";
 import { useGLTF } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
 import { useCanvasContext } from "../hooks/useCanvasContext";
-import type { Mesh2 } from "../../stores/type";
 import useCanvasStore from "../../stores/useCanvasStore";
-import { quaternionToDegrees } from "../utils/helper";
 
 type InstanceMeshProps = {
   type: string;
-  indexMesh: number;
 };
 
 const CAPACITY = 100;
 
-const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
+const InstanceMesh = ({ type }: InstanceMeshProps) => {
   const { meshes, materials } = useGLTF(`/models/${type}.glb`);
-  const { instancesRef, pivotRef, instanceEditorRef } = useCanvasContext();
+  const { editorService } = useCanvasContext();
+  const ref = useRef<InstancedMesh2>(null);
   const setTransform = useCanvasStore((state) => state.setTransform);
 
   const scene = useMemo(() => {
@@ -50,46 +48,27 @@ const InstanceMesh = ({ type, indexMesh }: InstanceMeshProps) => {
     event.stopPropagation();
     const slot = event.instanceId;
 
-    if (slot === undefined) return;
-    const meshesList = instancesRef.current as InstancedMesh2[];
-    if (!meshesList[indexMesh]) return;
-    const uid = instanceEditorRef.current.getUid(indexMesh, slot);
-    if (!uid) return;
-    if (event.shiftKey) {
-      instanceEditorRef.current.setSelected(indexMesh, uid);
-    } else {
-      instanceEditorRef.current.selectOnly(indexMesh, uid);
-    }
-    const pivot = pivotRef.current;
-    const center = instanceEditorRef.current.getCenter(meshesList);
-    pivot.position.copy(center.clone());
-    pivot.quaternion.identity();
-    pivot.scale.set(1, 1, 1);
-    const trs = instanceEditorRef.current.getTrsBySlot(type, meshesList, slot);
-    if (!trs) return;
-    setTransform({
-      id: uid,
-      type,
-      position: trs.position.clone(),
-      quaternion: trs.quaternion.clone(),
-      scale: trs.scale.clone(),
-      rotation: quaternionToDegrees(trs.quaternion.clone()),
-      color: "#0000000",
-      opacity: 1,
-    });
+    // setTransform({
+    //   id: uid,
+    //   type,
+    //   position: trs.position.clone(),
+    //   quaternion: trs.quaternion.clone(),
+    //   scale: trs.scale.clone(),
+    //   rotation: quaternionToDegrees(trs.quaternion.clone()),
+    //   color: "#0000000",
+    //   opacity: 1,
+    // });
   };
 
+  useEffect(() => {
+    if (ref.current) {
+      const mesh = ref.current;
+      editorService.current.setMeshByKey(type, mesh);
+    }
+  }, [editorService, type]);
   if (!args) return null;
 
-  return (
-    <instancedMesh2
-      args={args}
-      onClick={onClick}
-      ref={(el) => {
-        instancesRef.current[indexMesh] = el as Mesh2;
-      }}
-    />
-  );
+  return <instancedMesh2 args={args} onClick={onClick} ref={ref} />;
 };
 
 export default InstanceMesh;
