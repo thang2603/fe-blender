@@ -9,7 +9,7 @@ const SHORT_CUT = {
 };
 
 const useShortCut = () => {
-  const { instancesRef, instanceEditorRef } = useCanvasContext();
+  const { editorService } = useCanvasContext();
 
   const listAddObjects = useCanvasStore((state) => state.listAddObjects);
 
@@ -17,14 +17,13 @@ const useShortCut = () => {
     const handleKeyDown = async (event: KeyboardEvent) => {
       const key = event.key.toUpperCase();
       const ctrlKey = event.ctrlKey;
-      const meshes = instancesRef.current;
 
       if (ctrlKey) {
         event.preventDefault();
         event.stopPropagation();
         switch (key) {
           case SHORT_CUT.ADD:
-            instanceEditorRef.current.addInstances(listAddObjects, meshes);
+            editorService.current.add(listAddObjects);
             break;
           case SHORT_CUT.SELECT_ALL:
             // selectAll(transformGroup, instancesGroup);
@@ -47,7 +46,7 @@ const useShortCut = () => {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [instanceEditorRef, listAddObjects, instancesRef]);
+  }, [editorService, listAddObjects]);
 
   return null;
 };

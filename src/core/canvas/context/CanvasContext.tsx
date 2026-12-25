@@ -1,13 +1,11 @@
 import {
   createContext,
-  useEffect,
   useMemo,
   useRef,
   type ReactNode,
   type RefObject,
 } from "react";
 
-import { useModelsType } from "../../../services/core-queries/useGetModelsType";
 import { EditorService } from "../../../library/services/editor.service";
 
 type CanvasContextType = {
@@ -22,8 +20,6 @@ const CanvasContext = createContext<CanvasContextType | undefined>(undefined);
 
 export const CanvasProvider = ({ children }: CanvasProviderType) => {
   const editorService = useRef<EditorService>(new EditorService());
-  // query
-  const { data } = useModelsType();
 
   const value = useMemo(
     () => ({

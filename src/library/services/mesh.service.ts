@@ -26,8 +26,10 @@ export class MeshService implements MeshInterface {
   private _dQuat: Quaternion;
   private _inv: Quaternion;
   private startTransform: Float32Array | undefined;
-  constructor(mesh: InstancedMesh2) {
+  private type: string;
+  constructor(mesh: InstancedMesh2, type: string) {
     this.mesh = mesh;
+    this.type = type;
     this.slotToUid = [];
     this.uidToSlot = new Map<string, number>();
     this.selected = new Set<string>();
@@ -47,13 +49,13 @@ export class MeshService implements MeshInterface {
     this._inv = new Quaternion();
   }
 
-  add(instances: InstanceType[]) {
+  add(instances: InstanceType[], mousePosition: Vector3) {
     const count = instances.length;
     let index = 0;
     this.mesh.addInstances(count, (obj, slot) => {
       const { position, quaternion, scale } = instances[index];
       const uid = crypto.randomUUID();
-      obj.position.copy(position.clone());
+      obj.position.copy(position.clone().add(mousePosition));
       obj.quaternion.copy(quaternion.clone());
       obj.scale.copy(scale.clone());
       //register
@@ -61,6 +63,7 @@ export class MeshService implements MeshInterface {
       this.uidToSlot.set(uid, slot);
       index++;
     });
+    this.mesh.computeBVH();
   }
 
   updatePosition(slot: number, value: Vector3) {
@@ -232,9 +235,11 @@ export class MeshService implements MeshInterface {
     this._q.normalize();
     return {
       uid,
+      type: this.type,
       position: this._p.clone(),
       quaternion: this._q.clone(),
       scale: this._s.clone(),
+      color: "",
       opacity: 1,
     };
   }

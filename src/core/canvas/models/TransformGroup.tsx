@@ -1,13 +1,12 @@
 import { TransformControls } from "@react-three/drei";
-import { useEffect, useState } from "react";
-import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
+import { useEffect, useRef, useState } from "react";
 import { useCanvasContext } from "../hooks/useCanvasContext";
-import type { TransformMode } from "../../stores/type";
-
 import useCanvasStore from "../../stores/useCanvasStore";
 import { quaternionToDegrees } from "../utils/helper";
+import { Object3D } from "three";
+import type { TransformControlsMode } from "three/examples/jsm/Addons.js";
 
-const KEY_MODE: Record<string, TransformMode> = {
+const KEY_MODE: Record<string, TransformControlsMode> = {
   Q: "translate",
   W: "rotate",
   E: "scale",
@@ -15,16 +14,17 @@ const KEY_MODE: Record<string, TransformMode> = {
 
 const TransformGroup = () => {
   const { editorService } = useCanvasContext();
-  const [mode, setMode] = useState<TransformMode>("translate");
+  const [mode, setMode] = useState<TransformControlsMode>("translate");
   const setTransform = useCanvasStore((state) => state.setTransform);
   const transform = useCanvasStore((state) => state.transform);
-
+  const ref = useRef<Object3D>(null!);
   const handleStart = () => {
     // transformRef.current.begin(
     //   instancesRef.current as InstancedMesh2[],
     //   instanceEditorRef.current,
     //   pivotRef.current,
     // );
+    // editorService.current.beginTransform();
   };
 
   const handleChange = () => {
@@ -69,11 +69,17 @@ const TransformGroup = () => {
   //   return () => window.removeEventListener("keydown", onKeyDown);
   // }, [transformRef]);
 
+  useEffect(() => {
+    if (!ref.current) return;
+    const pivot = ref.current;
+    editorService.current.setPivot(pivot);
+  }, [editorService]);
+
   return (
     <>
-      <object3D ref={editorService.current.getPoviot()} position={[0, 0, 0]} />
+      <object3D ref={ref} position={[0, 0, 0]} />
       <TransformControls
-        object={editorService.current.getPoviot()}
+        object={ref}
         mode={mode}
         space={mode === "scale" ? "local" : "world"}
         onMouseDown={handleStart}

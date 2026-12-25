@@ -1,6 +1,10 @@
 import { Object3D, Quaternion, Vector3 } from "three";
 import { MeshService } from "./mesh.service";
-import { INIT_POSITION } from "../../core/canvas/constants/data";
+import {
+  INIT_POSITION,
+  INIT_QUATERNION,
+  INIT_SCALE,
+} from "../../core/canvas/constants/data";
 import type { InstanceType } from "../types/instance.type";
 import type { TransformControlsMode } from "three/examples/jsm/Addons.js";
 import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
@@ -11,18 +15,17 @@ export class EditorService {
   private mousePosition: Vector3;
   constructor() {
     this.pivot = new Object3D();
-    this.pivot.position.set(4, 3, 5);
     this.listMeshes = {};
     this.mousePosition = new Vector3(0, 0, 0);
   }
 
   setMeshByKey(type: string, mesh: InstancedMesh2) {
-    const meshService = new MeshService(mesh);
+    const meshService = new MeshService(mesh, type);
     this.listMeshes[type] = meshService;
   }
 
-  getPoviot() {
-    return this.pivot;
+  setPivot(pivot: Object3D) {
+    this.pivot = pivot;
   }
 
   getMeshByKey(key: string) {
@@ -34,10 +37,10 @@ export class EditorService {
   }
 
   add(listInstances: Record<string, InstanceType[]>) {
-    Object.entries(this.listMeshes).forEach(([key, mesh]) => {
-      const instances = listInstances[key];
+    Object.entries(this.listMeshes).forEach(([type, mesh]) => {
+      const instances = listInstances[type];
       if (instances) {
-        mesh.add(instances);
+        mesh.add(instances, this.mousePosition);
       }
     });
   }
@@ -79,6 +82,20 @@ export class EditorService {
     Object.values(this.listMeshes).forEach((mesh) => {
       mesh.updateTransform(mode, this.pivot);
     });
+  }
+
+  selectOnly(type: string, slot: number) {
+    const mesh = this.getMeshByKey(type);
+    mesh.selectOnly(slot);
+    const trs = mesh.getValueInstanceBySlot(slot);
+    console.log(trs.position);
+    this.updatePivot(trs.position);
+  }
+
+  updatePivot(position: Vector3) {
+    this.pivot.position.copy(position.clone());
+    this.pivot.scale.copy(INIT_SCALE.clone());
+    this.pivot.quaternion.copy(INIT_QUATERNION.clone());
   }
 
   getCenter() {
