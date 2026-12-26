@@ -47,23 +47,17 @@ export class EditorService {
 
   updatePosition(key: string, slot: number, value: Vector3) {
     const mesh = this.getMeshByKey(key);
-    if (mesh) {
-      mesh.updatePosition(slot, value);
-    }
+    mesh.updatePosition(slot, value);
   }
 
   updateQuaternion(key: string, slot: number, value: Quaternion) {
     const mesh = this.getMeshByKey(key);
-    if (mesh) {
-      mesh.updateQuaternion(slot, value);
-    }
+    mesh.updateQuaternion(slot, value);
   }
 
   updateScale(key: string, slot: number, value: Vector3) {
     const mesh = this.getMeshByKey(key);
-    if (mesh) {
-      mesh.updateScale(slot, value);
-    }
+    mesh.updateScale(slot, value);
   }
 
   delete() {
@@ -84,6 +78,18 @@ export class EditorService {
     });
   }
 
+  // check select
+  isSelectOnly() {
+    let count = 0;
+    Object.values(this.listMeshes).forEach((mesh) => {
+      const size = mesh.getSelected().size;
+      if (size === 1) {
+        count++;
+      }
+    });
+    return count === 1 ? true : false;
+  }
+
   selectOnly(type: string, slot: number) {
     const mesh = this.getMeshByKey(type);
     mesh.selectOnly(slot);
@@ -92,10 +98,37 @@ export class EditorService {
     this.updatePivot(trs.position);
   }
 
+  toogleSelect(type: string, slot: number) {
+    const mesh = this.getMeshByKey(type);
+    mesh.toggleSelect(slot);
+    this.resetPivot();
+  }
+
+  // poviot
+
   updatePivot(position: Vector3) {
     this.pivot.position.copy(position.clone());
     this.pivot.scale.copy(INIT_SCALE.clone());
     this.pivot.quaternion.copy(INIT_QUATERNION.clone());
+  }
+
+  resetPivot() {
+    const position = this.getCenter();
+    this.pivot.position.copy(position.clone());
+    this.pivot.scale.copy(INIT_SCALE.clone());
+    this.pivot.quaternion.copy(INIT_QUATERNION.clone());
+  }
+
+  // mesh
+  getValueInstanceBySlot(type: string, slot: number): InstanceType {
+    const mesh = this.getMeshByKey(type);
+    return mesh.getValueInstanceBySlot(slot);
+  }
+
+  getSlotByUid(type: string, uid: string) {
+    const mesh = this.getMeshByKey(type);
+    const slot = mesh.getSlotByUid(uid);
+    return slot;
   }
 
   getCenter() {

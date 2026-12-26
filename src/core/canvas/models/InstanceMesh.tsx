@@ -5,6 +5,7 @@ import "./extend";
 import { useGLTF } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
 import { useCanvasContext } from "../hooks/useCanvasContext";
+import useCanvasStore from "../../stores/useCanvasStore";
 
 type InstanceMeshProps = {
   type: string;
@@ -16,6 +17,7 @@ const InstanceMesh = ({ type }: InstanceMeshProps) => {
   const { meshes, materials } = useGLTF(`/models/${type}.glb`);
   const { editorService } = useCanvasContext();
   const ref = useRef<InstancedMesh2>(null);
+  const setTransform = useCanvasStore((state) => state.setTransform);
   const scene = useMemo(() => {
     if (!meshes || !materials) return null;
     const geometry = Object.values(meshes).find((m) => m.isMesh)?.geometry as
@@ -47,10 +49,12 @@ const InstanceMesh = ({ type }: InstanceMeshProps) => {
     console.log(slot);
     if (slot === undefined) return;
     if (event.shiftKey) {
-      editorService.current.selectOnly(type, slot);
+      editorService.current.toogleSelect(type, slot);
     } else {
       editorService.current.selectOnly(type, slot);
     }
+    const trs = editorService.current.getValueInstanceBySlot(type, slot);
+    setTransform({ ...trs });
   };
 
   useEffect(() => {

@@ -2,7 +2,7 @@ import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
 import type { MeshInterface } from "../interfaces/mesh.interface";
 import type { InstanceType } from "../types/instance.type";
 import { Matrix4, Object3D, Quaternion, Vector3 } from "three";
-import { formatVector, snap5 } from "../hepper";
+import { formatVector, quaternionToDegrees, snap5 } from "../hepper";
 import type { TransformControlsMode } from "three/examples/jsm/Addons.js";
 const STRIDE = 10;
 const MIN_SCALE = 1e-4;
@@ -238,6 +238,7 @@ export class MeshService implements MeshInterface {
       type: this.type,
       position: this._p.clone(),
       quaternion: this._q.clone(),
+      rotation: quaternionToDegrees(this._q),
       scale: this._s.clone(),
       color: "",
       opacity: 1,

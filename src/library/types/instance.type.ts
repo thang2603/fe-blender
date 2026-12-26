@@ -6,6 +6,7 @@ export type InstanceType = {
   position: Vector3;
   quaternion: Quaternion;
   scale: Vector3;
+  rotation: Vector3;
   color: string;
   opacity: number;
 };

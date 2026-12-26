@@ -1,23 +1,39 @@
-import { Euler, MathUtils, Quaternion, Vector3 } from "three";
-import { INIT_POSITION } from "../core/canvas/constants/data";
+import { Euler, MathUtils, Quaternion, Vector3, type EulerOrder } from "three";
+
+const { degToRad, radToDeg } = MathUtils;
 
 const PRECISION = 1e5;
 const _euler = new Euler();
-export const snap5 = (v: number) => Math.round(v * PRECISION) / PRECISION;
+const _quat = new Quaternion();
 
-export const formatVector = (value: Vector3) => {
-  const newValue = value.clone();
-  return newValue.set(snap5(newValue.x), snap5(newValue.y), snap5(newValue.x));
-};
+// + 0 để đổi -0 thành 0
+export const snap5 = (v: number) => Math.round(v * PRECISION) / PRECISION + 0;
+
+export const formatVector = (v: Vector3) =>
+  new Vector3(snap5(v.x), snap5(v.y), snap5(v.z));
 
 export const quaternionToDegrees = (
   q: Quaternion,
-  order: "XYZ" | "YXZ" | "ZXY" = "XYZ",
-) => {
-  _euler.setFromQuaternion(q, order);
-  return INIT_POSITION.clone().set(
-    snap5(_euler.x * MathUtils.RAD2DEG),
-    snap5(_euler.y * MathUtils.RAD2DEG),
-    snap5(_euler.z * MathUtils.RAD2DEG),
+  order: EulerOrder = "XYZ",
+): Vector3 => {
+  _euler.setFromQuaternion(_quat.copy(q).normalize(), order);
+
+  return new Vector3(
+    snap5(radToDeg(_euler.x)),
+    snap5(radToDeg(_euler.y)),
+    snap5(radToDeg(_euler.z)),
   );
+};
+
+export const degreesToQuaternion = (
+  rotation: Vector3,
+  order: EulerOrder = "XYZ",
+): Quaternion => {
+  _euler.set(
+    degToRad(rotation.x),
+    degToRad(rotation.y),
+    degToRad(rotation.z),
+    order,
+  );
+  return new Quaternion().setFromEuler(_euler);
 };
