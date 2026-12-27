@@ -53,11 +53,13 @@ export class MeshService implements MeshInterface {
     const count = instances.length;
     let index = 0;
     this.mesh.addInstances(count, (obj, slot) => {
-      const { position, quaternion, scale } = instances[index];
+      const { position, quaternion, scale, color, opacity } = instances[index];
       const uid = crypto.randomUUID();
       obj.position.copy(position.clone().add(mousePosition));
       obj.quaternion.copy(quaternion.clone());
       obj.scale.copy(scale.clone());
+      obj.color = color;
+      obj.opacity = opacity;
       //register
       this.slotToUid[slot] = uid;
       this.uidToSlot.set(uid, slot);
@@ -84,6 +86,14 @@ export class MeshService implements MeshInterface {
     const newScale = formatVector(value);
     this._m.compose(position, quaternion, newScale);
     this.mesh.setMatrixAt(slot, this._m);
+  }
+
+  updateColor(slot: number, value: string) {
+    this.mesh.setColorAt(slot, value);
+  }
+
+  updateOpacity(slot: number, value: number) {
+    this.mesh.setOpacityAt(slot, value);
   }
 
   delete() {
@@ -233,6 +243,9 @@ export class MeshService implements MeshInterface {
     this._p.set(snap5(this._p.x), snap5(this._p.y), snap5(this._p.z));
     this._s.set(snap5(this._s.x), snap5(this._s.y), snap5(this._s.z));
     this._q.normalize();
+    const color = this.mesh.getColorAt(slot).getHexString();
+    const opacity = this.mesh.getOpacityAt(slot);
+    console.log(opacity);
     return {
       uid,
       type: this.type,
@@ -240,8 +253,8 @@ export class MeshService implements MeshInterface {
       quaternion: this._q.clone(),
       rotation: quaternionToDegrees(this._q),
       scale: this._s.clone(),
-      color: "",
-      opacity: 1,
+      color: color,
+      opacity: snap5(opacity),
     };
   }
 }

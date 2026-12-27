@@ -60,6 +60,16 @@ export class EditorService {
     mesh.updateScale(slot, value);
   }
 
+  updateColor(key: string, slot: number, value: string) {
+    const mesh = this.getMeshByKey(key);
+    mesh.updateColor(slot, value);
+  }
+
+  updateOpacity(key: string, slot: number, value: number) {
+    const mesh = this.getMeshByKey(key);
+    mesh.updateOpacity(slot, value);
+  }
+
   delete() {
     Object.values(this.listMeshes).forEach((mesh) => {
       mesh.delete();

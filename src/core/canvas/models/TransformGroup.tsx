@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCanvasContext } from "../hooks/useCanvasContext";
 import { Object3D } from "three";
 import type { TransformControlsMode } from "three/examples/jsm/Addons.js";
+import useCanvasStore from "../../stores/useCanvasStore";
 
 const KEY_MODE: Record<string, TransformControlsMode> = {
   Q: "translate",
@@ -13,8 +14,9 @@ const KEY_MODE: Record<string, TransformControlsMode> = {
 const TransformGroup = () => {
   const ref = useRef<Object3D>(null!);
   const { editorService } = useCanvasContext();
+  const setTransform = useCanvasStore((state) => state.setTransform);
   const [mode, setMode] = useState<TransformControlsMode>("translate");
-
+  const { type, uid } = useCanvasStore((state) => state.transform);
   const handleStart = () => {
     editorService.current.beginTransform();
   };
@@ -25,6 +27,10 @@ const TransformGroup = () => {
 
   const handleEnd = () => {
     editorService.current.resetPivot();
+    const slot = editorService.current.getSlotByUid(type, uid);
+    if (slot === undefined) return;
+    const trs = editorService.current.getValueInstanceBySlot(type, slot);
+    setTransform({ ...trs });
   };
 
   useEffect(() => {

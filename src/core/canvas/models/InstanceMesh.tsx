@@ -27,6 +27,7 @@ const InstanceMesh = ({ type }: InstanceMeshProps) => {
       | Material
       | undefined;
     if (!geometry || !material) return null;
+    material.transparent = true;
     return { geometry, material };
   }, [meshes, materials]);
 
@@ -46,7 +47,6 @@ const InstanceMesh = ({ type }: InstanceMeshProps) => {
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
     const slot = event.instanceId;
-    console.log(slot);
     if (slot === undefined) return;
     if (event.shiftKey) {
       editorService.current.toogleSelect(type, slot);

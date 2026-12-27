@@ -7,13 +7,11 @@ const TransformMenu = () => {
   const { editorService } = useCanvasContext();
   const setTransform = useCanvasStore((state) => state.setTransform);
 
-  const { type, position, scale, uid, rotation } = useCanvasStore(
-    (state) => state.transform,
-  );
+  const { type, position, scale, uid, rotation, color, opacity } =
+    useCanvasStore((state) => state.transform);
 
   const handleChangePosition = (val: number, field: "x" | "y" | "z") => {
     const isSelectOnly = editorService.current.isSelectOnly();
-    console.log(isSelectOnly);
     if (!isSelectOnly) return;
     const slot = editorService.current.getSlotByUid(type, uid);
     if (slot === undefined) return;
@@ -90,6 +88,27 @@ const TransformMenu = () => {
     setTransform({ ...trs });
   };
 
+  const onChangeColor = (val: string) => {
+    const isSelectOnly = editorService.current.isSelectOnly();
+    if (!isSelectOnly) return;
+    const slot = editorService.current.getSlotByUid(type, uid);
+    if (slot === undefined) return;
+    editorService.current.updateColor(type, slot, val);
+    const trs = editorService.current.getValueInstanceBySlot(type, slot);
+    setTransform({ ...trs });
+  };
+
+  const onChangeOpacity = (val: number) => {
+    console.log(val);
+    const isSelectOnly = editorService.current.isSelectOnly();
+    if (!isSelectOnly) return;
+    const slot = editorService.current.getSlotByUid(type, uid);
+    if (slot === undefined) return;
+    editorService.current.updateOpacity(type, slot, val);
+    const trs = editorService.current.getValueInstanceBySlot(type, slot);
+    setTransform({ ...trs });
+  };
+
   return (
     <Box
       maxWidth="200px"
@@ -100,7 +119,11 @@ const TransformMenu = () => {
           Transform
         </Text>
       </Flex>
+
       <Flex className="flex-col gap-1">
+        <Flex>
+          <Text size={"1"}>Uid: {uid}</Text>
+        </Flex>
         <Flex className="flex flex-col gap-0.5">
           <Text size={"1"}>Position</Text>
           <TextField.Root
@@ -189,8 +212,24 @@ const TransformMenu = () => {
           />
         </Flex>
         <Flex className="items-center gap-2">
+          <Text size={"1"}>Opacity</Text>
+          <TextField.Root
+            size="1"
+            max={1}
+            type="number"
+            step={0.1}
+            min={0}
+            value={opacity}
+            onChange={(e) => onChangeOpacity(Number(e.target.value))}
+          />
+        </Flex>
+        <Flex className="items-center gap-2">
           <Text size={"1"}>Color</Text>
-          <input type="color" />
+          <input
+            value={color}
+            type="color"
+            onChange={(e) => onChangeColor(e.target.value)}
+          />
         </Flex>
       </Flex>
     </Box>
