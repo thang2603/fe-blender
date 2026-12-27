@@ -13,6 +13,7 @@ export class EditorService {
   private listMeshes: Record<string, MeshService>;
   private pivot: Object3D;
   private mousePosition: Vector3;
+
   constructor() {
     this.pivot = new Object3D();
     this.listMeshes = {};
@@ -104,7 +105,6 @@ export class EditorService {
     const mesh = this.getMeshByKey(type);
     mesh.selectOnly(slot);
     const trs = mesh.getValueInstanceBySlot(slot);
-    console.log(trs.position);
     this.updatePivot(trs.position);
   }
 

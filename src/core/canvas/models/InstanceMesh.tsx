@@ -27,7 +27,7 @@ const InstanceMesh = ({ type }: InstanceMeshProps) => {
       | Material
       | undefined;
     if (!geometry || !material) return null;
-    material.transparent = true;
+    // material.transparent = true;
     return { geometry, material };
   }, [meshes, materials]);
 
@@ -60,6 +60,7 @@ const InstanceMesh = ({ type }: InstanceMeshProps) => {
   useEffect(() => {
     if (ref.current) {
       const mesh = ref.current;
+      mesh.computeBVH();
       editorService.current.setMeshByKey(type, mesh);
     }
   }, [editorService, type]);

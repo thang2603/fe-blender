@@ -4,6 +4,7 @@ import useCanvasStore from "../../stores/useCanvasStore";
 
 const SHORT_CUT = {
   ADD: "V",
+  DELETE: "DELETE",
   SELECT_ALL: "A",
   DESELECT_ALL: "ESCAPE",
 };

@@ -99,7 +99,6 @@ const TransformMenu = () => {
   };
 
   const onChangeOpacity = (val: number) => {
-    console.log(val);
     const isSelectOnly = editorService.current.isSelectOnly();
     if (!isSelectOnly) return;
     const slot = editorService.current.getSlotByUid(type, uid);

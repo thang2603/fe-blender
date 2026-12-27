@@ -10,7 +10,7 @@ export class MeshService implements MeshInterface {
   private slotToUid: string[];
   private uidToSlot: Map<string, number>;
   private selected: Set<string>;
-
+  private startSlots: number[];
   private mesh: InstancedMesh2;
   private _m: Matrix4;
 
@@ -33,6 +33,7 @@ export class MeshService implements MeshInterface {
     this.slotToUid = [];
     this.uidToSlot = new Map<string, number>();
     this.selected = new Set<string>();
+    this.startSlots = [];
     // transform
     this._m = new Matrix4();
     this._m = new Matrix4();
@@ -65,7 +66,6 @@ export class MeshService implements MeshInterface {
       this.uidToSlot.set(uid, slot);
       index++;
     });
-    this.mesh.computeBVH();
   }
 
   updatePosition(slot: number, value: Vector3) {
@@ -97,19 +97,16 @@ export class MeshService implements MeshInterface {
   }
 
   delete() {
-    const slotsRemove: number[] = [];
+    const slots: number[] = [];
     for (const uid of this.selected) {
       const slot = this.getSlotByUid(uid);
-      if (slot !== undefined) {
-        const lastUid = this.slotToUid[-1];
-        if (lastUid !== undefined) {
-          this.slotToUid[slot] = lastUid;
-          this.slotToUid.pop();
-          slotsRemove.push(slot);
-        }
-      }
+      if (slot === undefined) continue;
+      delete this.slotToUid[slot];
+      this.uidToSlot.delete(uid);
+      slots.push(slot);
     }
-    this.mesh.removeInstances(...slotsRemove);
+    this.selected.clear();
+    if (slots.length) this.mesh.removeInstances(...slots);
   }
 
   clear() {
@@ -148,18 +145,23 @@ export class MeshService implements MeshInterface {
     this.origin.copy(pivot.position);
     this.startQuat.copy(pivot.quaternion);
     this.startScale.copy(pivot.scale);
-    const size = this.selected.size;
-    this.startTransform = new Float32Array(size * STRIDE);
+
+    this.startSlots = [];
     for (const uid of this.selected) {
       const slot = this.getSlotByUid(uid);
-      if (slot !== undefined) {
-        const { position, quaternion, scale } =
-          this.getValueInstanceBySlot(slot);
-        position.toArray(this.startTransform, slot * STRIDE);
-        quaternion.normalize().toArray(this.startTransform, slot * STRIDE + 3);
-        scale.toArray(this.startTransform, slot * STRIDE + 7);
-      }
+      if (slot !== undefined) this.startSlots.push(slot);
     }
+    this.startTransform = new Float32Array(this.startSlots.length * STRIDE);
+
+    this.startSlots.forEach((slot, i) => {
+      // lấy giá trị gốc, không snap, để instance không bị nhảy khi bắt đầu kéo
+      this.mesh.getMatrixAt(slot, this._m);
+      this._m.decompose(this._p, this._q, this._s);
+      const o = i * STRIDE;
+      this._p.toArray(this.startTransform!, o);
+      this._q.normalize().toArray(this.startTransform!, o + 3);
+      this._s.toArray(this.startTransform!, o + 7);
+    });
     return this.startTransform;
   }
 
@@ -176,10 +178,10 @@ export class MeshService implements MeshInterface {
     this._logD.set(Math.log(sx), Math.log(sy), Math.log(sz));
     const origin = this.origin;
     if (this.startTransform !== undefined) {
-      for (const uid of this.selected) {
-        const slot = this.getSlotByUid(uid);
+      for (let i = 0; i < this.startSlots.length; i++) {
+        const slot = this.startSlots[i];
         if (slot !== undefined) {
-          const o = slot * STRIDE;
+          const o = i * STRIDE;
 
           this._p.fromArray(this.startTransform, o);
           this._q.fromArray(this.startTransform, o + 3);
@@ -245,7 +247,7 @@ export class MeshService implements MeshInterface {
     this._q.normalize();
     const color = this.mesh.getColorAt(slot).getHexString();
     const opacity = this.mesh.getOpacityAt(slot);
-    console.log(opacity);
+
     return {
       uid,
       type: this.type,
