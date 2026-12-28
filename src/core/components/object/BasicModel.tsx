@@ -1,9 +1,9 @@
 import { toast } from "sonner";
+import useCanvasStore from "../../stores/useCanvasStore";
 import {
   INIT_INSTANCE_NODE,
   INSTANCE_TYPES,
-} from "../../canvas/constants/data";
-import useCanvasStore from "../../stores/useCanvasStore";
+} from "../../../library/constants/data";
 
 const BasicModel = () => {
   const setListAddObjects = useCanvasStore((state) => state.setListAddObjects);

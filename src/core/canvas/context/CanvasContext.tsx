@@ -5,7 +5,6 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-
 import { EditorService } from "../../../library/services/editor.service";
 
 type CanvasContextType = {

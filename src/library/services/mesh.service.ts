@@ -4,7 +4,8 @@ import type { InstanceType } from "../types/instance.type";
 import { Matrix4, Object3D, Quaternion, Vector3 } from "three";
 import { formatVector, quaternionToDegrees, snap5 } from "../hepper";
 import type { TransformControlsMode } from "three/examples/jsm/Addons.js";
-import { INIT_INSTANCE_NODE } from "../../core/canvas/constants/data";
+import { INIT_INSTANCE_NODE } from "../constants/data";
+
 const STRIDE = 10;
 const MIN_SCALE = 1e-4;
 export class MeshService implements MeshInterface {

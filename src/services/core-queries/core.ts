@@ -1,4 +1,4 @@
-import { INSTANCE_TYPES } from "../../core/canvas/constants/data";
+import { INSTANCE_TYPES } from "../../library/constants/data";
 
 export const getModelsType = () => {
   return INSTANCE_TYPES;

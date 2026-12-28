@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from "three";
-import type { InstanceType } from "../../../library/types/instance.type";
+import type { InstanceType } from "../types/instance.type";
 
 export const INIT_POSITION: Vector3 = new Vector3(0, 0, 0);
 export const INIT_QUATERNION: Quaternion = new Quaternion(0, 0, 0, 1);

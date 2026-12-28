@@ -1,11 +1,11 @@
 import { create } from "zustand";
 import { type CanvasStore } from "./type";
+import type { InstanceType } from "../../library/types/instance.type";
 import {
   INIT_POSITION,
   INIT_QUATERNION,
   INIT_SCALE,
-} from "../canvas/constants/data";
-import type { InstanceType } from "../../library/types/instance.type";
+} from "../../library/constants/data";
 
 const initState = {
   listAddObjects: {} as Record<string, InstanceType[]>,

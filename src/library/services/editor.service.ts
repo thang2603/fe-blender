@@ -1,10 +1,6 @@
 import { Object3D, Quaternion, Vector3 } from "three";
 import { MeshService } from "./mesh.service";
-import {
-  INIT_POSITION,
-  INIT_QUATERNION,
-  INIT_SCALE,
-} from "../../core/canvas/constants/data";
+import { INIT_POSITION, INIT_QUATERNION, INIT_SCALE } from "../constants/data";
 import type { InstanceType } from "../types/instance.type";
 import type { TransformControlsMode } from "three/examples/jsm/Addons.js";
 import type { InstancedMesh2 } from "@three.ez/instanced-mesh";
