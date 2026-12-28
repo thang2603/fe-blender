@@ -27,6 +27,7 @@ const InstanceMesh = ({ type }: InstanceMeshProps) => {
       | Material
       | undefined;
     if (!geometry || !material) return null;
+    material.transparent = true;
     // material.transparent = true;
     return { geometry, material };
   }, [meshes, materials]);

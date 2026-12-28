@@ -27,15 +27,15 @@ const useShortCut = () => {
             editorService.current.add(listAddObjects);
             break;
           case SHORT_CUT.SELECT_ALL:
-            // selectAll(transformGroup, instancesGroup);
+            editorService.current.selectAll();
             break;
           default:
             break;
         }
       } else {
         switch (key) {
-          case SHORT_CUT.DESELECT_ALL:
-            // deselectAll(transformGroup, instancesGroup);
+          case SHORT_CUT.DELETE:
+            editorService.current.delete();
             break;
           default:
             break;

@@ -75,6 +75,7 @@ export class EditorService {
     Object.values(this.listMeshes).forEach((mesh) => {
       mesh.delete();
     });
+    this.updatePivot(INIT_POSITION.clone());
   }
 
   beginTransform() {
@@ -114,6 +115,13 @@ export class EditorService {
     this.resetPivot();
   }
 
+  selectAll() {
+    Object.values(this.listMeshes).forEach((mesh) => {
+      mesh.selectAll();
+    });
+    const center = this.getCenter();
+    this.updatePivot(center);
+  }
   // poviot
 
   updatePivot(position: Vector3) {

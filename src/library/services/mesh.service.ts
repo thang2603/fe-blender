@@ -4,10 +4,11 @@ import type { InstanceType } from "../types/instance.type";
 import { Matrix4, Object3D, Quaternion, Vector3 } from "three";
 import { formatVector, quaternionToDegrees, snap5 } from "../hepper";
 import type { TransformControlsMode } from "three/examples/jsm/Addons.js";
+import { INIT_INSTANCE_NODE } from "../../core/canvas/constants/data";
 const STRIDE = 10;
 const MIN_SCALE = 1e-4;
 export class MeshService implements MeshInterface {
-  private slotToUid: string[];
+  private slotToUid: Array<string | undefined>;
   private uidToSlot: Map<string, number>;
   private selected: Set<string>;
   private startSlots: number[];
@@ -101,11 +102,12 @@ export class MeshService implements MeshInterface {
     for (const uid of this.selected) {
       const slot = this.getSlotByUid(uid);
       if (slot === undefined) continue;
-      delete this.slotToUid[slot];
+      this.slotToUid[slot] = undefined;
       this.uidToSlot.delete(uid);
       slots.push(slot);
     }
     this.selected.clear();
+    console.log(this.slotToUid);
     if (slots.length) this.mesh.removeInstances(...slots);
   }
 
@@ -133,6 +135,15 @@ export class MeshService implements MeshInterface {
         this.selected.add(uid);
       }
     }
+  }
+
+  selectAll() {
+    this.selected.clear();
+    this.slotToUid.forEach((uid) => {
+      if (uid !== undefined) {
+        this.selected.add(uid);
+      }
+    });
   }
 
   getSelected() {
@@ -240,6 +251,7 @@ export class MeshService implements MeshInterface {
 
   getValueInstanceBySlot(slot: number): InstanceType {
     const uid = this.getUidBySlot(slot);
+    if (uid === undefined) return INIT_INSTANCE_NODE;
     this.mesh.getMatrixAt(slot, this._m);
     this._m.decompose(this._p, this._q, this._s);
     this._p.set(snap5(this._p.x), snap5(this._p.y), snap5(this._p.z));
